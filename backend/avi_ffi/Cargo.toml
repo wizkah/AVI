@@ -1,0 +1,12 @@
+[package]
+name = "avi_ffi"
+version = "0.1.0"
+edition = "2021"
+description = "C-Schnittstelle des AVI-Kerns für die Qt-GUI (nur Mapping)"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+avi_core = { path = "../avi_core" }
+serde_json = "1"

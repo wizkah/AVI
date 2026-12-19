@@ -15,3 +15,5 @@ Format: `NNNN-titel.md` mit Kontext, Entscheidung, Konsequenzen. Akzeptierte ADR
 - [0010](0010-ruhende-figur-reagiert-auf-beruehrung.md) – Ruhende Figur, die auf Berührung reagiert
 - [0011 – Die Geste wählt 2D oder 3D](0011-gesten-waehlen-2d-oder-3d.md)
 - [0012 – Nur die Figur, Auswahl per Antippen](0012-figur-als-startansicht-mit-menue.md)
+- [0013 – Qt-Quick-GUI mit krelantis::ui](0013-qt-quick-mit-krelantis-ui.md)
+- [0014 – Umgebungsgrößen werden gemessen, nicht eingestellt](0014-umgebung-wird-gemessen.md)

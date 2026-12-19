@@ -1,6 +1,6 @@
 # 0004 – rxdart ohne weiteres State-Management-Framework
 
-Status: akzeptiert (2026-12-19)
+Status: ersetzt durch [0013](0013-qt-quick-mit-krelantis-ui.md) (2026-12-20)
 
 **Kontext.** Gefordert: Reactive Extensions. Zusatzframeworks (Bloc, Riverpod) bringen mehr als nötig.
 

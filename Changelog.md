@@ -2,6 +2,14 @@
 
 Format: neueste Einträge oben, Gruppen *Hinzugefügt / Geändert / Behoben*.
 
+## [0.10.0] – 2026-12-20
+### Geändert
+- GUI neu in Qt Quick mit **krelantis::ui**; das Flutter-Frontend entfällt (ADR 0013).
+- Figuren mit Raster-, Licht- und CRT-Effekten.
+- Analysenator: Regler ersetzt durch **gemessene Werte** (ADR 0014).
+### Hinzugefügt
+- **Klare Sicht** (Menü oder K) zeigt die Figuren ohne Effekte.
+
 ## [0.9.0] – 2026-12-20
 ### Geändert
 - Beim Start ist **nur die Figur** zu sehen (ADR 0012).

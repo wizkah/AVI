@@ -1,6 +1,6 @@
 # 0002 – Zustand in Rust, Takt in Dart
 
-Status: akzeptiert (2026-12-19)
+Status: ersetzt durch [0013](0013-qt-quick-mit-krelantis-ui.md) (2026-12-20)
 
 **Kontext.** Telemetrie ist ein zeitlicher Verlauf. Rust könnte per `StreamSink` pushen oder Dart zieht per Aufruf.
 

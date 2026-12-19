@@ -1,3 +1,4 @@
 target/
 .DS_Store
-dist/
+# Reste des früheren Flutter-Builds (nicht versioniert)
+avi_app/

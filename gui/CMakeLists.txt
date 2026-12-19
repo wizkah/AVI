@@ -1,0 +1,71 @@
+cmake_minimum_required(VERSION 3.24)
+project(Avi VERSION 0.10.0 LANGUAGES CXX)
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Quick Test ShaderTools)
+qt_standard_project_setup(REQUIRES 6.8)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# krelantis::ui: lokaler Checkout, sonst der festgelegte Stand von GitHub.
+set(KRELANTIS_UI_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../krelantis-workspace/krelantis.ui"
+    CACHE PATH "Checkout von krelantis::ui")
+set(KRELANTIS_UI_BUILD_GALLERY OFF CACHE BOOL "" FORCE)
+include(FetchContent)
+if(EXISTS "${KRELANTIS_UI_SOURCE_DIR}/CMakeLists.txt")
+    set(FETCHCONTENT_SOURCE_DIR_KRELANTIS_UI "${KRELANTIS_UI_SOURCE_DIR}")
+endif()
+FetchContent_Declare(krelantis_ui
+    GIT_REPOSITORY https://github.com/wizkah/krelantis.ui.git
+    GIT_TAG aa6e1e9)
+FetchContent_MakeAvailable(krelantis_ui)
+
+# Rust-Kern samt C-Schnittstelle
+set(FFI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../backend/avi_ffi")
+set(FFI_LIB "${CMAKE_BINARY_DIR}/cargo/release/${CMAKE_STATIC_LIBRARY_PREFIX}avi_ffi${CMAKE_STATIC_LIBRARY_SUFFIX}")
+add_custom_target(avi_ffi_build
+    COMMAND cargo build --release --manifest-path "${FFI_DIR}/Cargo.toml" --target-dir "${CMAKE_BINARY_DIR}/cargo"
+    BYPRODUCTS "${FFI_LIB}"
+    USES_TERMINAL)
+add_library(avi_ffi STATIC IMPORTED)
+set_target_properties(avi_ffi PROPERTIES IMPORTED_LOCATION "${FFI_LIB}"
+    INTERFACE_INCLUDE_DIRECTORIES "${FFI_DIR}")
+add_dependencies(avi_ffi avi_ffi_build)
+
+qt_add_library(avi_gui STATIC
+    src/data/rust_gateway.cpp
+    src/presentation/view_model.cpp
+    src/scene/mesh.cpp
+    src/scene/shapes.cpp
+    src/scene/motion.cpp
+    src/scene/interaction.cpp
+    src/scene/scene_item.cpp
+)
+target_include_directories(avi_gui PUBLIC src)
+target_link_libraries(avi_gui PUBLIC Qt6::Quick avi_ffi)
+qt_add_resources(avi_gui avi_qml
+    PREFIX /avi
+    BASE qml
+    FILES qml/Main.qml qml/FigureView.qml qml/DisplayMenu.qml qml/Analysenator.qml
+          qml/LayerStack.qml qml/Reading.qml qml/Sparkline.qml
+)
+
+qt_add_executable(avi MACOSX_BUNDLE src/main.cpp)
+set_target_properties(avi PROPERTIES
+    OUTPUT_NAME "Acroamatic Vril Impostator"
+    MACOSX_BUNDLE_GUI_IDENTIFIER de.krelantis.avi
+    MACOSX_BUNDLE_BUNDLE_NAME "AVI"
+    MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+    INSTALL_RPATH_USE_LINK_PATH TRUE)
+target_link_libraries(avi PRIVATE avi_gui)
+target_compile_definitions(avi PRIVATE AVI_BUILD_QML_DIR="${CMAKE_BINARY_DIR}/qml")
+add_dependencies(avi krelantis_ui)
+install(TARGETS avi BUNDLE DESTINATION . RUNTIME DESTINATION bin)
+
+enable_testing()
+foreach(test scene view_model ui)
+    qt_add_executable(tst_${test} tests/tst_${test}.cpp)
+    target_link_libraries(tst_${test} PRIVATE avi_gui Qt6::Test)
+    target_compile_definitions(tst_${test} PRIVATE AVI_BUILD_QML_DIR="${CMAKE_BINARY_DIR}/qml")
+    add_dependencies(tst_${test} krelantis_ui)
+    add_test(NAME ${test} COMMAND tst_${test})
+endforeach()
