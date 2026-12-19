@@ -1,0 +1,21 @@
+# Memory (für spätere Sessions)
+
+- Projektname: **AVI = Acroamatic Vril Impostator**. Ton: albern, nimmt sich nicht ernst; Vorschläge für Blödsinn willkommen.
+- Sprache: Doku und UI auf Deutsch, Code-Bezeichner Englisch (Fachbegriffe wie Orgon/Vril bleiben).
+- Pfad: `/Volumes/ABxStick/src/AVI` (Volume muss gemountet sein). Lokal gebaute Apps nur über `forge` installieren (`forge guide` lesen), Apps-Root `/Volumes/ABxStick/krelantis.apps`.
+- Regeln in `Rules.md` und `Architecture.md` sind fix; Änderungen nur per ADR.
+- Toolchain (Stand 2026-12-19): Rust 1.99.1, Flutter 3.50.1 / Dart 3.14, flutter_rust_bridge 2.13.0. Flutter-Template nutzt `package:material_ui/material_ui.dart`.
+- Bindings neu erzeugen: in `avi_app` `flutter_rust_bridge_codegen generate` (nach Änderungen an `avi_app/rust/src/api`).
+- Kern testen: `cd backend/avi_core && cargo test`. Flutter: `cd avi_app && flutter test`.
+- macOS-Build braucht CocoaPods (war beim Setup nicht installiert, Stand 2026-12-19).
+- Ideen-Backlog: weitere Bauweisen (Mobius-Spaghetti-Spule, Kristall-Fondue), Aura-Sound, Mondphase aus echtem Datum, „Skeptiker-Modus“ mit Zufallsbesuch, Export der Messprotokolle als „Peer Review“.
+- rxdart-Falle: `shareValue()`/refCount auf Single-Subscription-Quellen (combineLatest, switchMap) führt zu „Stream has already been listened to“, sobald alle Zuhörer weg sind (ListView). Stattdessen `publishValue()` + `connect()` im ViewModel. Widget-Tests mit echten Timern: `tester.runAsync` + mehrere `pump()`.
+- Release-Fehler erscheinen als graues Bild; Binary direkt starten (`.../avi_app.app/Contents/MacOS/avi_app`), um Dart-Fehler auf stderr zu sehen.
+- Optik-Wunsch (Nutzer): Hildegard-Brett = nur graue Tetraedersterne (1 groß mittig, 4 klein in den Ecken), KEIN Holzrahmen, KEINE Glasscheibe. Schichtansicht + Werte = „Vril-Analysenator“. Optik prüfen per Test, der CustomPaint als PNG rendert (RepaintBoundary.toImage in tester.runAsync).
+- Optik-Wunsch (Nutzer): Hildegard-Brett = nur graue Tetraedersterne (1 groß mittig, 4 klein in den Ecken), KEIN Holzrahmen, KEINE Glasscheibe. Schichtansicht + Werte = „Vril-Analysenator“. Optik prüfen per Test, der CustomPaint als PNG rendert (RepaintBoundary.toImage in tester.runAsync).
+- Szene (ADR 0007): Abbildung = Liste von `SceneObject` (je eigenes Mesh, eigener Schwerpunkt, eigene Bewegung) in `presentation/scene`. Neue Abbildung = Eintrag in `shapeCatalog`. Offen/Ideen: objektübergreifende Tiefensortierung, Rotationsachse einstellbar, weitere Morph-Ziele.
+- Nutzer-Feedback (Szene): jedes Objekt bewegt sich um den EIGENEN Schwerpunkt (5 Sterne = 5 Schwerpunkte); 3D-Sterne müssen echte Sterne sein (Tetraederstern); Morphen = Stern→Kugel→Stern im selben Objekt (Spitzen fallen nach innen), NICHT Wechsel zur nächsten Abbildung und kein Heranzoomen.
+- Nutzer-Feedback (UI/Morph): nur EINE Auswahlreihe (Abbildungen + Analysenator, Abbildung wählt Bauweise mit); Stern-Mesh = erst perfekter Stern, später perfekte Kugel (zwei Konfigurationen derselben Ecken, ADR 0008), kein radiales „Verbiegen“.
+- Mesh-Falle: Laplace-Glättung auf der Kugel quetscht Dreiecke an hoher Valenz; geodätisches Teilen der projizierten Basisdreiecke funktioniert.
+- Nutzer-Feedback (Morph): Spitzen müssen sichtbar nach innen FALLEN (radial), alle Objekte formsynchron (kein Phasenversatz); nur Bewegung/Drehung je Objekt eigen (ADR 0009).
+- Bedienung seit 0.6.0 (ADR 0010): Antippen = Auswahlmenü, Formwandel läuft von selbst (ADR 0012), Ziehen bewegt alle (ADR 0011: Streichen = 3D, Kreisen = 2D, ferne langsamer). Ziel Touchscreen, am Mac per Maus.

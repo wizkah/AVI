@@ -1,0 +1,7 @@
+[package]
+name = "avi_core"
+version = "0.1.0"
+edition = "2021"
+description = "Acroamatic Vril Impostator – Domain und Anwendungslogik (framework-frei)"
+
+[dependencies]

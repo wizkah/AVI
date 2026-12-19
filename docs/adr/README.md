@@ -1,0 +1,17 @@
+# Architecture Decision Records
+
+Format: `NNNN-titel.md` mit Kontext, Entscheidung, Konsequenzen. Akzeptierte ADRs werden nicht umgeschrieben, sondern durch neue ersetzt.
+
+- [0001 – Rust-Kern mit Flutter-Frontend über flutter_rust_bridge](0001-rust-kern-flutter-frontend.md)
+- [0002 – Zustand in Rust, Takt in Dart](0002-zustand-in-rust-takt-in-dart.md)
+- [0003 – Web-Ziel zurückgestellt](0003-web-ziel-zurueckgestellt.md)
+- [0004 – rxdart ohne weiteres State-Management-Framework](0004-rxdart-ohne-framework.md)
+- [0005 – Brettdarstellung per Motiv-Registry, Schichtansicht als Vril-Analysenator](0005-brettdarstellung-und-analysenator.md)
+- [0005 – Brettdarstellung per Motiv-Registry, Schichtansicht als Vril-Analysenator](0005-brettdarstellung-und-analysenator.md)
+- [0006 – Animierte Szene aus Dreiecksmeshes (2D, 3D, Morphing)](0006-animierte-szene-aus-dreiecksmeshes.md)
+- [0007 – Objekte mit eigenem Schwerpunkt, Morphen als Stern-Kugel-Zyklus](0007-objekte-mit-eigenem-schwerpunkt-und-kugel-morph.md)
+- [0008 – Zwei Konfigurationen pro Mesh, eine Auswahlreihe](0008-zwei-konfigurationen-pro-mesh-und-eine-auswahlreihe.md)
+- [0009 – Spitzen fallen radial nach innen, Formwandel im Gleichtakt](0009-spitzen-fallen-radial-formwandel-im-gleichtakt.md)
+- [0010](0010-ruhende-figur-reagiert-auf-beruehrung.md) – Ruhende Figur, die auf Berührung reagiert
+- [0011 – Die Geste wählt 2D oder 3D](0011-gesten-waehlen-2d-oder-3d.md)
+- [0012 – Nur die Figur, Auswahl per Antippen](0012-figur-als-startansicht-mit-menue.md)
