@@ -10,3 +10,7 @@ crate-type = ["staticlib", "rlib"]
 [dependencies]
 avi_core = { path = "../avi_core" }
 serde_json = "1"
+
+# Im Browser gibt es keinen Server; dort wird er gar nicht erst gebaut.
+[target.'cfg(not(target_os = "emscripten"))'.dependencies]
+avi_server = { path = "../avi_server" }

@@ -6,16 +6,20 @@ Window {
     id: window
 
     required property var viewModel
-    // Die FAQ liegt über der gewählten Darstellung; der ViewModel-Zustand bleibt darunter erhalten.
-    property bool faqShown: false
-    readonly property bool figureShown: viewModel.figure && !faqShown
-    // Klare Sicht gibt es nur für die Figuren; Analysenator und FAQ bleiben immer im Krelantis-Kleid.
+    // Nur auf dem Desktop gesetzt; im Browser gibt es keinen Server.
+    property var serverViewModel: null
+    // "faq" oder "server" liegt über der gewählten Darstellung; der ViewModel-Zustand bleibt darunter erhalten.
+    property string page: ""
+    readonly property bool faqShown: page === "faq"
+    readonly property bool figureShown: viewModel.figure && page === ""
+    // Klare Sicht gibt es nur für die Figuren; alles andere bleibt immer im Krelantis-Kleid.
     readonly property bool clear: figureShown && viewModel.clearView
 
     width: 900
     height: 680
-    minimumWidth: 480
-    minimumHeight: 480
+    // Im Browser gibt die Seite die Größe vor, auch auf schmalen Telefonen.
+    minimumWidth: Qt.platform.os === "wasm" ? 0 : 480
+    minimumHeight: Qt.platform.os === "wasm" ? 0 : 480
     visible: true
     title: "Acroamatic Vril Impostator"
     color: clear ? "#eef1f4" : theme.background
@@ -109,7 +113,9 @@ Window {
 
     Loader {
         anchors.fill: parent
-        sourceComponent: window.faqShown ? faq : window.viewModel.figure ? figure : analysenator
+        sourceComponent: window.page === "faq" ? faq
+                         : window.page === "server" ? server
+                         : window.viewModel.figure ? figure : analysenator
     }
 
     Component {
@@ -117,6 +123,16 @@ Window {
         Faq {
             objectName: "faq"
             theme: theme
+            backdrop: backdrop
+        }
+    }
+
+    Component {
+        id: server
+        ServerPage {
+            objectName: "server"
+            theme: theme
+            server: window.serverViewModel
             backdrop: backdrop
         }
     }
@@ -164,11 +180,10 @@ Window {
         parent: window.contentItem
         theme: theme
         viewModel: window.viewModel
-        faqShown: window.faqShown
-        onFaqRequested: {
-            window.faqShown = true
-        }
-        onDisplayChosen: window.faqShown = false
+        page: window.page
+        serverAvailable: window.serverViewModel !== null
+        onPageRequested: page => window.page = page
+        onDisplayChosen: window.page = ""
     }
 
     Shortcut {

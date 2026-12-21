@@ -1,6 +1,8 @@
 //! Adapter: bildet den Kern auf eine C-Schnittstelle ab. Keine Fachlogik.
 
 mod json;
+#[cfg(not(target_os = "emscripten"))]
+mod server;
 
 use std::ffi::{c_char, CStr, CString};
 

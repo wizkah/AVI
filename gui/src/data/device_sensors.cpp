@@ -6,6 +6,10 @@
 #include <winrt/Windows.Foundation.h>
 
 #include <mutex>
+#elif defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+
+#include <cmath>
 #endif
 
 namespace avi {
@@ -69,6 +73,29 @@ std::optional<GeoPosition> SystemSensors::position()
 {
     const std::lock_guard lock(m_backend->last->mutex);
     return m_backend->last->value;
+}
+
+#elif defined(__EMSCRIPTEN__)
+
+// Die Seite (web/sensors.js) hört auf die Browser-Ereignisse und legt die letzten Werte ab; NaN heißt: keiner.
+EM_JS(double, aviWebHeading, (), { return globalThis.aviSensors?.heading ?? NaN; });
+EM_JS(double, aviWebLatitude, (), { return globalThis.aviSensors?.latitude ?? NaN; });
+EM_JS(double, aviWebLongitude, (), { return globalThis.aviSensors?.longitude ?? NaN; });
+
+struct SystemSensors::Backend {};
+
+SystemSensors::SystemSensors() = default;
+
+std::optional<double> SystemSensors::headingDegrees()
+{
+    const double heading = aviWebHeading();
+    return std::isnan(heading) ? std::nullopt : std::optional(heading);
+}
+
+std::optional<GeoPosition> SystemSensors::position()
+{
+    const GeoPosition here{aviWebLatitude(), aviWebLongitude()};
+    return std::isnan(here.latitude) || std::isnan(here.longitude) ? std::nullopt : std::optional(here);
 }
 
 #else

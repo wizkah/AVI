@@ -18,6 +18,14 @@ char *avi_simulation_step(AviSimulation *simulation, uint32_t dt_ms, double devi
 void avi_simulation_free(AviSimulation *simulation);
 void avi_string_free(char *text);
 
+/* Nur Desktop: HTTPS-Server, der die PWA ins lokale Netz liefert. */
+typedef struct AviServer AviServer;
+/* NULL, wenn der Start scheitert; dann steht in `error` der Grund (mit avi_string_free freigeben). */
+AviServer *avi_server_start(const char *web_dir, const char *data_dir, char **error);
+/* {"appUrl", "certificateUrl", "fingerprint", "appQr": {"size", "bits"}, "certificateQr": {...}} */
+char *avi_server_info_json(const AviServer *server);
+void avi_server_stop(AviServer *server);
+
 #ifdef __cplusplus
 }
 #endif

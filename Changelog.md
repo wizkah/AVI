@@ -2,6 +2,15 @@
 
 Format: neueste Einträge oben, Gruppen *Hinzugefügt / Geändert / Behoben*.
 
+## [0.17.0] – 2026-12-22
+### Hinzugefügt
+- Menüpunkt **Server** (nur Desktop): liefert die PWA per HTTPS ins lokale Netz, mit QR-Codes für Zertifikat und Anwendung (ADR 0020).
+
+## [0.16.0] – 2026-12-21
+### Hinzugefügt
+- **PWA**: dieselbe App im Browser, installierbar und ohne Netz startfähig (`gui/package-web.ps1`, ADR 0019).
+- Kompass und Standort im Browser, falls das Gerät sie hat und freigibt.
+
 ## [0.15.0] – 2026-12-21
 ### Geändert
 - Möbius-Spaghetti: eine große Spule in der Mitte und **vier kleine in den Ecken**, wie bei den Sternen.

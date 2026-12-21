@@ -20,4 +20,9 @@ Invoke-Step { ctest --test-dir $build --output-on-failure }
 if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
 Invoke-Step { cmake --install $build --component qml-module --prefix $dist }
 Copy-Item (Join-Path $build 'Acroamatic Vril Impostator.exe') $dist
+
+# Die Web-App für den eingebauten Server; vorher mit package-web.ps1 bauen.
+$web = Join-Path $gui 'dist-web'
+if (Test-Path (Join-Path $web 'avi.wasm')) { Copy-Item -Recurse $web (Join-Path $dist 'web') }
+else { Write-Warning 'gui\dist-web fehlt: der Menüpunkt "Server" kann so nichts ausliefern.' }
 Invoke-Step { windeployqt --release --no-translations --qmldir (Join-Path $gui 'qml') --qmlimport (Join-Path $dist 'qml') (Join-Path $dist 'Acroamatic Vril Impostator.exe') }

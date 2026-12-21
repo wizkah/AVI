@@ -32,6 +32,8 @@ erzeugt daraus Pseudo-Messwerte (Orgon-Fluss, Vril-Resonanz, Schwurbel-Index).
 | `gui/src` | Composition Root, `domain`, `data`, `presentation`, `scene` |
 | `gui/qml` | Oberfläche |
 | `gui/tests` | Qt-Tests für Szene, ViewModel, Oberfläche |
+| `gui/web` | Hülle der PWA: Seite, Manifest, Service Worker, Gerätesensoren |
+| `backend/avi_server` | HTTPS-Server der Desktop-App für die PWA: Zertifikate, Auslieferung, QR-Muster |
 | `docs/adr` | Architecture Decision Records |
 
 ## Datenfluss (Telemetrie)
@@ -41,6 +43,8 @@ erzeugt daraus Pseudo-Messwerte (Orgon-Fluss, Vril-Resonanz, Schwurbel-Index).
 
 ## Bauen
 `gui/build.sh` baut, testet und legt die App in `gui/dist` ab. Voraussetzungen: Qt ≥ 6.8 (mit Shader Tools), CMake, Ninja, Rust.
+
+`gui/package-web.ps1` baut die PWA nach `gui/dist-web`. Zusätzlich nötig: das Qt-Kit `wasm_singlethread`, die dazu passende emsdk und Rust 1.86.0 mit dem Ziel `wasm32-unknown-emscripten`.
 
 ## Pseudo-Physik (domain/physics.rs, alles reine Operationen)
 - **Stapel-Score:** Wechsel zwischen organischer und metallischer Schicht, gewichtet nach Dicke (Orgon-Prinzip).
@@ -57,4 +61,4 @@ erzeugt daraus Pseudo-Messwerte (Orgon-Fluss, Vril-Resonanz, Schwurbel-Index).
 Neue Bauweisen = neuer Eintrag im Katalog.
 
 ## Zielplattformen
-macOS. Android und Web sind offen (ADR 0013).
+macOS, Windows und Web als PWA (ADR 0019). Android ist offen.

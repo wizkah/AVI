@@ -11,4 +11,7 @@ rm -rf dist/bin dist/qml dist/lib
 app="dist/Acroamatic Vril Impostator.app"
 [ -d "$app" ] || cp -R "build/Acroamatic Vril Impostator.app" dist/
 cmake --install build --component qml-module --prefix "$PWD/$app/Contents/Resources"
+# Die Web-App für den eingebauten Server (mit package-web.ps1 gebaut).
+if [ -f dist-web/avi.wasm ]; then cp -R dist-web "$app/Contents/Resources/web"
+else echo "Warnung: gui/dist-web fehlt, der Server kann so nichts ausliefern." >&2; fi
 codesign --force --deep --sign - "$app"

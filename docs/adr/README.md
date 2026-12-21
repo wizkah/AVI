@@ -21,3 +21,5 @@ Format: `NNNN-titel.md` mit Kontext, Entscheidung, Konsequenzen. Akzeptierte ADR
 - [0016 – Messinstrumente aus krelantis::ui, Windows-Paket](0016-messinstrumente-aus-krelantis-ui.md)
 - [0017 – Wahrer Norden ist Bielefeld, Doppelklick setzt zurück, Form ruht](0017-wahrer-norden-bielefeld-und-ruhende-form.md)
 - [0018 – Nur noch Möbius-Spaghetti und Hildegard-Sterne](0018-nur-spaghetti-und-sterne.md)
+- [0019 – PWA mit Qt für WebAssembly](0019-pwa-mit-qt-fuer-webassembly.md)
+- [0020 – Die Desktop-App liefert die PWA selbst aus](0020-server-fuer-die-pwa-in-der-desktop-app.md)

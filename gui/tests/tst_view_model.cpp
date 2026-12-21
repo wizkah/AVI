@@ -1,6 +1,8 @@
 #include <QSignalSpy>
 #include <QTest>
 
+#include "fake_server.h"
+#include "presentation/server_view_model.h"
 #include "presentation/view_model.h"
 
 using namespace avi;
@@ -77,6 +79,31 @@ private slots:
         vm.setClearView(true);
         vm.setClearView(true);
         QCOMPARE(spy.size(), 1);
+    }
+
+    void serverStartsAndStops()
+    {
+        FakeServer server;
+        ServerViewModel vm(server);
+        QSignalSpy spy(&vm, &ServerViewModel::changed);
+        vm.setRunning(true);
+        vm.setRunning(true);
+        QVERIFY(vm.running() && server.running);
+        QCOMPARE(vm.appQr()["size"].toInt(), 29);
+        vm.setRunning(false);
+        QVERIFY(!vm.running() && !server.running);
+        QVERIFY(vm.appUrl().isEmpty());
+        QCOMPARE(spy.size(), 2);
+    }
+
+    void serverReportsWhyItDidNotStart()
+    {
+        FakeServer server;
+        server.failure = "Port belegt";
+        ServerViewModel vm(server);
+        vm.setRunning(true);
+        QVERIFY(!vm.running());
+        QCOMPARE(vm.error(), "Port belegt");
     }
 };
 

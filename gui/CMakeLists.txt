@@ -1,7 +1,10 @@
 cmake_minimum_required(VERSION 3.24)
-project(Avi VERSION 0.15.0 LANGUAGES CXX)
+project(Avi VERSION 0.17.0 LANGUAGES CXX)
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Quick Test ShaderTools)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Quick ShaderTools)
+if(NOT EMSCRIPTEN)
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
+endif()
 qt_standard_project_setup(REQUIRES 6.8)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,14 +19,22 @@ if(EXISTS "${KRELANTIS_UI_SOURCE_DIR}/CMakeLists.txt")
 endif()
 FetchContent_Declare(krelantis_ui
     GIT_REPOSITORY https://github.com/wizkah/krelantis.ui.git
-    GIT_TAG 2bf4dae)
+    GIT_TAG 14a8218)
 FetchContent_MakeAvailable(krelantis_ui)
 
 # Rust-Kern samt C-Schnittstelle
 set(FFI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../backend/avi_ffi")
-set(FFI_LIB "${CMAKE_BINARY_DIR}/cargo/release/${CMAKE_STATIC_LIBRARY_PREFIX}avi_ffi${CMAKE_STATIC_LIBRARY_SUFFIX}")
+set(FFI_OUT "${CMAKE_BINARY_DIR}/cargo")
+if(EMSCRIPTEN)
+    set(FFI_TARGET_ARGS --target wasm32-unknown-emscripten)
+    set(FFI_SUBDIR wasm32-unknown-emscripten/)
+    # Die zu Qt passende emsdk (LLVM 19) versteht den Code neuerer Rust-Versionen nicht.
+    set(AVI_WASM_RUST_TOOLCHAIN 1.86.0 CACHE STRING "Rust-Version für den WASM-Build")
+    set(FFI_TOOLCHAIN +${AVI_WASM_RUST_TOOLCHAIN})
+endif()
+set(FFI_LIB "${FFI_OUT}/${FFI_SUBDIR}release/${CMAKE_STATIC_LIBRARY_PREFIX}avi_ffi${CMAKE_STATIC_LIBRARY_SUFFIX}")
 add_custom_target(avi_ffi_build
-    COMMAND cargo build --release --manifest-path "${FFI_DIR}/Cargo.toml" --target-dir "${CMAKE_BINARY_DIR}/cargo"
+    COMMAND cargo ${FFI_TOOLCHAIN} build --release --manifest-path "${FFI_DIR}/Cargo.toml" --target-dir "${FFI_OUT}" ${FFI_TARGET_ARGS}
     BYPRODUCTS "${FFI_LIB}"
     USES_TERMINAL)
 add_library(avi_ffi STATIC IMPORTED)
@@ -54,8 +65,13 @@ qt_add_resources(avi_gui avi_qml
     PREFIX /avi
     BASE qml
     FILES qml/Main.qml qml/FigureView.qml qml/DisplayMenu.qml qml/Analysenator.qml
-          qml/Faq.qml qml/FaqEntries.js
+          qml/Faq.qml qml/FaqEntries.js qml/ServerPage.qml qml/QrCode.qml
 )
+
+# Der Server für die PWA: im Browser selbst gibt es ihn nicht.
+if(NOT EMSCRIPTEN)
+    target_sources(avi_gui PRIVATE src/data/rust_server.cpp src/presentation/server_view_model.cpp)
+endif()
 
 qt_add_executable(avi MACOSX_BUNDLE src/main.cpp)
 set_target_properties(avi PROPERTIES
@@ -66,9 +82,22 @@ set_target_properties(avi PROPERTIES
     INSTALL_RPATH_USE_LINK_PATH TRUE)
 target_link_libraries(avi PRIVATE avi_gui)
 set_target_properties(avi PROPERTIES WIN32_EXECUTABLE TRUE)
-target_compile_definitions(avi PRIVATE AVI_BUILD_QML_DIR="${CMAKE_BINARY_DIR}/qml")
+target_compile_definitions(avi PRIVATE AVI_BUILD_QML_DIR="${CMAKE_BINARY_DIR}/qml"
+    AVI_BUILD_WEB_DIR="${CMAKE_CURRENT_SOURCE_DIR}/dist-web")
 add_dependencies(avi krelantis_ui)
+if(EMSCRIPTEN)
+    # Im Browser ist alles statisch gebunden, auch krelantis::ui.
+    target_link_libraries(avi PRIVATE krelantis_ui)
+    set_target_properties(avi PROPERTIES
+        OUTPUT_NAME avi
+        QT_QML_ROOT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/qml;${krelantis_ui_SOURCE_DIR}/qml"
+        QT_WASM_INITIAL_MEMORY 64MB)
+endif()
 install(TARGETS avi BUNDLE DESTINATION . RUNTIME DESTINATION bin)
+
+if(EMSCRIPTEN)
+    return() # Die Tests laufen nur auf dem Desktop.
+endif()
 
 enable_testing()
 foreach(test scene view_model ui)

@@ -9,6 +9,8 @@
 #include <cmath>
 
 #include "data/rust_gateway.h"
+#include "fake_server.h"
+#include "presentation/server_view_model.h"
 #include "presentation/view_model.h"
 #include "scene/scene_item.h"
 
@@ -184,6 +186,61 @@ private slots:
         trigger(vm.displays().size() - 1); // der Analysenator, der darunter noch gewählt ist
         QTRY_VERIFY(!window->property("faqShown").toBool());
         QVERIFY2(m_warnings.isEmpty(), qPrintable(m_warnings.join('\n')));
+    }
+
+    void offersTheServerAsSecondToLastEntry()
+    {
+        ViewModel vm(m_gateway);
+        FakeServer server;
+        ServerViewModel serverVm(server);
+        QQmlApplicationEngine engine;
+        QStringList warnings;
+        connect(&engine, &QQmlEngine::warnings, this, [&warnings](const QList<QQmlError> &errors) {
+            for (const auto &e : errors)
+                warnings << e.toString();
+        });
+        engine.addImportPath(QStringLiteral(AVI_BUILD_QML_DIR));
+        engine.setInitialProperties({{"viewModel", QVariant::fromValue(&vm)},
+                                     {"serverViewModel", QVariant::fromValue(&serverVm)}});
+        engine.load(QUrl("qrc:/avi/Main.qml"));
+        QVERIFY(!engine.rootObjects().isEmpty());
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        auto *menu = window->findChild<QObject *>("displayMenu");
+        QVERIFY(menu);
+        // Darstellungen, Trenner, Klare Sicht, Trenner, Server, FAQ.
+        QCOMPARE(menu->property("count").toInt(), vm.displays().size() + 5);
+
+        window->setProperty("menuButtonShown", true);
+        auto *button = window->findChild<QQuickItem *>("menuButton");
+        clickCentre(window, button);
+        QTRY_VERIFY(menu->property("opened").toBool());
+        QQuickItem *entry = nullptr;
+        QVERIFY(QMetaObject::invokeMethod(menu, "itemAt", Q_RETURN_ARG(QQuickItem *, entry),
+                                          Q_ARG(int, menu->property("count").toInt() - 2)));
+        QCOMPARE(entry->property("text").toString(), "Server");
+        clickCentre(window, entry);
+        QTRY_VERIFY(window->findChild<QQuickItem *>("server"));
+        auto *codes = window->findChild<QQuickItem *>("serverCodes");
+        auto *toggle = window->findChild<QQuickItem *>("serverSwitch");
+        QVERIFY(codes && toggle);
+        QVERIFY(!codes->isVisible());
+        QTRY_VERIFY(!menu->property("visible").toBool());
+        shot(window, "server-aus");
+        clickCentre(window, toggle);
+        QTRY_VERIFY(codes->isVisible());
+        QVERIFY(server.running);
+        shot(window, "server-an");
+        window->resize(520, 900);
+        shot(window, "server-schmal");
+        clickCentre(window, toggle);
+        QTRY_VERIFY(!server.running);
+
+        server.failure = "Port 8443 ist belegt.";
+        clickCentre(window, toggle);
+        QTRY_COMPARE(window->findChild<QQuickItem *>("serverError")->property("text").toString(), server.failure);
+        QVERIFY(!toggle->property("checked").toBool());
+        QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
     }
 };
 

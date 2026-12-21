@@ -3,6 +3,7 @@
 #include <QString>
 
 #include <memory>
+#include <optional>
 
 namespace avi {
 
@@ -52,6 +53,30 @@ public:
     virtual ~SimulationGateway() = default;
     virtual QList<Design> designs() const = 0;
     virtual std::unique_ptr<Simulation> start(const QString &designId) = 0;
+};
+
+/// Ein QR-Code als Bitmuster, zeilenweise, '1' = dunkel.
+struct QrMatrix {
+    int size = 0;
+    QString bits;
+};
+
+/// Was man braucht, um den laufenden Server zu erreichen.
+struct ServerInfo {
+    QString appUrl;
+    QString certificateUrl;
+    QString fingerprint;
+    QrMatrix appQr;
+    QrMatrix certificateQr;
+};
+
+/// Port zum Server, der die PWA ins lokale Netz liefert. Nur auf dem Desktop.
+class ServerGateway {
+public:
+    virtual ~ServerGateway() = default;
+    /// Leer, wenn der Start scheitert; `error` nennt dann den Grund.
+    virtual std::optional<ServerInfo> start(QString &error) = 0;
+    virtual void stop() = 0;
 };
 
 } // namespace avi
