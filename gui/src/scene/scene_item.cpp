@@ -96,7 +96,7 @@ void SceneItem::appendObject(QList<QSGGeometry::ColoredPoint2D> &out, int index)
             p[c] = rotation.map(morphPosition(o.mesh.tris[i].v[c], o.radial.tris[i].v[c], o.round.tris[i].v[c], m));
         QVector3D normal = QVector3D::crossProduct(p[1] - p[0], p[2] - p[0]);
         if (normal.lengthSquared() < 1e-10f)
-            continue; // entartet (Pol einer Gurke)
+            continue; // entartetes Dreieck (Pol)
         normal.normalize();
         if (normal.z() < 0)
             normal = -normal; // zweiseitig: immer dem Betrachter zugewandt

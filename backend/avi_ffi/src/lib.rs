@@ -104,7 +104,7 @@ mod tests {
 
     #[test]
     fn telemetry_json_carries_the_measured_values() {
-        let mut sim = start("gurken-spule", 1, 0).unwrap();
+        let mut sim = start("mobius-spaghetti", 1, 0).unwrap();
         let value: serde_json::Value = serde_json::from_str(&json::telemetry(&sim.step(100, DeviceReading::default()))).unwrap();
         assert!(value["measured"]["moonPhase"].is_number());
         assert!(value["measured"]["heading"].is_number());

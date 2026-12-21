@@ -7,7 +7,7 @@ pub struct StaticCatalog;
 
 impl DesignCatalog for StaticCatalog {
     fn all(&self) -> Vec<Design> {
-        vec![spaghetti(), hildegard(), gouda(), gurke(), zinnfolie()]
+        vec![spaghetti(), hildegard()]
     }
 }
 
@@ -55,58 +55,6 @@ fn hildegard() -> Design {
             Layer::new(Eisenwolle, 15.0),
             Layer::new(Dinkelspelz, 25.0),
             Layer::new(Bergkristall, 10.0),
-        ],
-    )
-}
-
-fn gouda() -> Design {
-    design(
-        "gouda-pyramide",
-        "Gouda-Pyramiden-Resonator",
-        "Cheops hätte Käse genommen.",
-        "Jungen Gouda in Kupfer betten: Die Pyramidenform bündelt Vril, der Käse bündelt Fliegen.",
-        0.6,
-        vec![
-            Layer::new(Gouda, 30.0),
-            Layer::new(Kupfer, 5.0),
-            Layer::new(Gouda, 30.0),
-            Layer::new(Kupfer, 5.0),
-            Layer::new(Bergkristall, 8.0),
-        ],
-    )
-}
-
-fn gurke() -> Design {
-    design(
-        "gurken-spule",
-        "Tesla-Gurken-Spule",
-        "Nikola hätte es gesalzen.",
-        "Essiggurken leiten Resonanz, sagt jemand im Internet. Wir glauben das einfach.",
-        0.9,
-        vec![
-            Layer::new(Essiggurke, 35.0),
-            Layer::new(Kupfer, 3.0),
-            Layer::new(Essiggurke, 35.0),
-            Layer::new(Kupfer, 3.0),
-            Layer::new(Essiggurke, 35.0),
-        ],
-    )
-}
-
-fn zinnfolie() -> Design {
-    design(
-        "zinnfolienhut",
-        "Quanten-Zinnfolienhut-Matrix",
-        "Gedankenschutz mit Wollsocken-Dämpfung.",
-        "Die klassische Abschirmung, hier als Schichtbrett: Alufolie gegen Gedankenstrahlen, \
-         Wollsocke gegen kalte Füße.",
-        1.0,
-        vec![
-            Layer::new(Alufolie, 2.0),
-            Layer::new(Wollsocke, 12.0),
-            Layer::new(Alufolie, 2.0),
-            Layer::new(Wollsocke, 12.0),
-            Layer::new(Alufolie, 2.0),
         ],
     )
 }

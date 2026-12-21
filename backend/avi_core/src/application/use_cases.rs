@@ -49,8 +49,8 @@ mod tests {
     }
 
     #[test]
-    fn catalog_offers_five_designs() {
-        assert_eq!(list_designs(&StaticCatalog).len(), 5);
+    fn catalog_offers_two_designs() {
+        assert_eq!(list_designs(&StaticCatalog).len(), 2);
     }
 
     #[test]
@@ -69,7 +69,7 @@ mod tests {
     #[test]
     fn simulation_is_deterministic_for_same_seed() {
         let p = Params::default();
-        assert_eq!(run("gouda-pyramide", p, 30), run("gouda-pyramide", p, 30));
+        assert_eq!(run("mobius-spaghetti", p, 30), run("mobius-spaghetti", p, 30));
     }
 
     #[test]

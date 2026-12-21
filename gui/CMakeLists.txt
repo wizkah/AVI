@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Avi VERSION 0.14.0 LANGUAGES CXX)
+project(Avi VERSION 0.15.0 LANGUAGES CXX)
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Quick Test ShaderTools)
 qt_standard_project_setup(REQUIRES 6.8)

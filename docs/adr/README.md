@@ -20,3 +20,4 @@ Format: `NNNN-titel.md` mit Kontext, Entscheidung, Konsequenzen. Akzeptierte ADR
 - [0015 – Menü-Button, VU-Meter, Kompass und echter Mond](0015-menuknopf-vu-meter-kompass-echter-mond.md)
 - [0016 – Messinstrumente aus krelantis::ui, Windows-Paket](0016-messinstrumente-aus-krelantis-ui.md)
 - [0017 – Wahrer Norden ist Bielefeld, Doppelklick setzt zurück, Form ruht](0017-wahrer-norden-bielefeld-und-ruhende-form.md)
+- [0018 – Nur noch Möbius-Spaghetti und Hildegard-Sterne](0018-nur-spaghetti-und-sterne.md)

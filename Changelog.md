@@ -2,6 +2,12 @@
 
 Format: neueste Einträge oben, Gruppen *Hinzugefügt / Geändert / Behoben*.
 
+## [0.15.0] – 2026-12-21
+### Geändert
+- Möbius-Spaghetti: eine große Spule in der Mitte und **vier kleine in den Ecken**, wie bei den Sternen.
+### Entfernt
+- Gouda-Pyramide, Gurken und Zinnfolie samt ihren Bauweisen und Baustoffen (ADR 0018).
+
 ## [0.14.0] – 2026-12-21
 ### Hinzugefügt
 - Neue Figur und Bauweise **Möbius-Spaghetti-Spule**; sie erscheint beim Start (die Hildegard-Sterne bleiben im Menü).

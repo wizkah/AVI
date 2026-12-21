@@ -1,7 +1,7 @@
 # Architecture
 
 **AVI – Acroamatic Vril Impostator**: ein Esoterik-Brett-Simulator, der sich nicht ernst nimmt.
-Ein Brett wird aus Schichten (Dinkel, Eisenwolle, Gouda, Essiggurke …) gebaut, ein Mond-/Glaubens-/Skeptiker-Modell
+Ein Brett wird aus Schichten (Dinkel, Eisenwolle, Spaghetti, Kupfer …) gebaut, ein Mond-/Glaubens-/Skeptiker-Modell
 erzeugt daraus Pseudo-Messwerte (Orgon-Fluss, Vril-Resonanz, Schwurbel-Index).
 
 ## Überblick
@@ -51,11 +51,8 @@ erzeugt daraus Pseudo-Messwerte (Orgon-Fluss, Vril-Resonanz, Schwurbel-Index).
 - **Urteil:** Textstufen inkl. „Placebo-Kollaps“ (viel Glaube + viel Skeptiker).
 
 ## Bauweisen (Katalog)
-1. Hildegard'scher Orgon-Akkumulator
-2. Gouda-Pyramiden-Resonator
-3. Tesla-Gurken-Spule
-4. Quanten-Zinnfolienhut-Matrix
-5. Möbius-Spaghetti-Spule
+1. Möbius-Spaghetti-Spule
+2. Hildegard'scher Orgon-Akkumulator
 
 Neue Bauweisen = neuer Eintrag im Katalog.
 

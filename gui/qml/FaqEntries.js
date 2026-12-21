@@ -47,7 +47,7 @@ const entries = [
     { q: "Hilft ein Aluhut?",
       a: "Gegen Regen mäßig. Gegen SIE nur, wenn er mit der glänzenden Seite nach Bielefeld getragen wird, und niemand weiß, wo das ist. Genial, das muss man IHNEN lassen." },
     { q: "Ist der Acroamatic Vril Impostator ein Hochstapler?",
-      a: "Er stapelt Dinkel, Eisenwolle und Gouda. Höher hat es noch keiner gebracht, ohne dass SIE das Ordnungsamt gerufen haben." },
+      a: "Er stapelt Dinkel, Eisenwolle und Spaghetti. Höher hat es noch keiner gebracht, ohne dass SIE das Ordnungsamt gerufen haben." },
     { q: "Ist diese FAQ von IHNEN zensiert?",
       a: "Nein. In ▮▮▮▮▮▮ Weise. SIE haben lediglich ▮▮▮ kleine Stellen ▮▮▮▮▮▮▮▮▮ verbessert." },
     { q: "Was passiert, wenn ich zu viele Fragen stelle?",
