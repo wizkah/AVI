@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Avi VERSION 0.11.0 LANGUAGES CXX)
+project(Avi VERSION 0.12.0 LANGUAGES CXX)
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Quick Test ShaderTools)
 qt_standard_project_setup(REQUIRES 6.8)
@@ -47,6 +47,7 @@ qt_add_resources(avi_gui avi_qml
     BASE qml
     FILES qml/Main.qml qml/FigureView.qml qml/DisplayMenu.qml qml/Analysenator.qml
           qml/Reading.qml qml/SegmentMeter.qml qml/Sparkline.qml qml/VuMeter.qml qml/Compass.qml
+          qml/Faq.qml qml/FaqEntries.js
 )
 
 qt_add_executable(avi MACOSX_BUNDLE src/main.cpp)

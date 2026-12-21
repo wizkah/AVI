@@ -2,6 +2,10 @@
 
 Format: neueste Einträge oben, Gruppen *Hinzugefügt / Geändert / Behoben*.
 
+## [0.12.0] – 2026-12-21
+### Hinzugefügt
+- **FAQ** als letzter Menüpunkt: Antworten auf alle Fragen, die SIE lieber nicht beantwortet sähen.
+
 ## [0.11.0] – 2026-12-20
 ### Geändert
 - **Menü-Button** (ADR 0015): bei den Figuren erscheint er nach einem Klick irgendwohin und verschwindet bei einem Klick daneben; beim Analysenator ist er immer da.
