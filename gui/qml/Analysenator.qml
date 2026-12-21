@@ -16,10 +16,6 @@ Flickable {
     readonly property string verdict: readings.verdict
     readonly property bool wide: width >= 760
 
-    function percent(value: real): string {
-        return value.toFixed(0) + " %"
-    }
-
     // Acht Phasen; 0 und 1 sind Neumond, bis 0,5 nimmt der Mond zu.
     function moonName(phase: real): string {
         const names = [qsTr("Neumond"), qsTr("Zunehmende Sichel"), qsTr("Erstes Viertel"), qsTr("Zunehmender Mond"),
@@ -65,32 +61,40 @@ Flickable {
                 width: parent.width
                 spacing: 10
 
-                Reading {
+                Ui.UiReadout {
+                    Layout.fillWidth: true
                     theme: page.theme
                     label: qsTr("Orgon-Fluss")
-                    value: page.percent(page.readings.orgonFlux)
+                    value: page.number(page.readings.orgonFlux, 0)
+                    unit: "%"
                     level: page.readings.orgonFlux / 100
                 }
-                VuMeter {
+                Ui.UiVuMeter {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 170
+                    theme: page.theme
+                    label: qsTr("Vril-Resonanz")
+                    valueText: page.number(page.readings.vrilResonance, 0) + " %"
+                    level: page.readings.vrilResonance / 100
+                }
+                Ui.UiReadout {
+                    Layout.fillWidth: true
+                    theme: page.theme
+                    label: qsTr("Schwurbel-Index")
+                    value: page.number(page.readings.schwurbelIndex, 0)
+                    unit: "%"
+                    level: page.readings.schwurbelIndex / 100
+                }
+                Ui.UiChart {
+                    objectName: "history"
                     Layout.fillWidth: true
                     Layout.preferredHeight: 150
                     theme: page.theme
-                    label: qsTr("Vril-Resonanz")
-                    valueText: page.percent(page.readings.vrilResonance)
-                    level: page.readings.vrilResonance / 100
-                }
-                Reading {
-                    theme: page.theme
-                    label: qsTr("Schwurbel-Index")
-                    value: page.percent(page.readings.schwurbelIndex)
-                    level: page.readings.schwurbelIndex / 100
-                }
-                Sparkline {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 60
-                    theme: page.theme
-                    values: page.viewModel.history
+                    title: qsTr("Verlauf der Vril-Resonanz")
                     capacity: 120
+                    sampleInterval: 0.1
+                    unit: "%"
+                    series: [{ name: qsTr("Vril-Resonanz"), values: page.viewModel.history }]
                 }
                 Text {
                     Layout.fillWidth: true
@@ -117,35 +121,48 @@ Flickable {
                 width: parent.width
                 spacing: 10
 
-                Compass {
+                Ui.UiCompass {
+                    objectName: "compass"
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 170
-                    Layout.preferredHeight: 192
+                    Layout.preferredWidth: 200
+                    Layout.preferredHeight: 200
                     theme: page.theme
-                    heading: page.readings.heading
+                    heading: page.readings.heading * 360
+                    windNames: [qsTr("N"), qsTr("NO"), qsTr("O"), qsTr("SO"), qsTr("S"), qsTr("SW"), qsTr("W"), qsTr("NW")]
+                    Accessible.name: qsTr("Kompass, wahrer Norden")
                 }
-                Reading {
+                Ui.UiReadout {
+                    Layout.fillWidth: true
                     theme: page.theme
                     label: qsTr("Mondphase") + " · " + page.moonName(page.readings.moonPhase)
                     value: page.number(page.readings.moonPhase, 3)
                     level: page.illumination(page.readings.moonPhase) / 100
                 }
-                Reading {
+                Ui.UiReadout {
+                    Layout.fillWidth: true
                     theme: page.theme
+                    warnAt: 0.85
                     label: qsTr("Intention")
-                    value: page.number(page.readings.intention * 1000, 0) + " mOm"
+                    value: page.number(page.readings.intention * 1000, 0)
+                    unit: "mOm"
                     level: page.readings.intention
                 }
-                Reading {
+                Ui.UiReadout {
+                    Layout.fillWidth: true
                     theme: page.theme
+                    warnAt: 0.85
                     label: qsTr("Skeptiker im Raum")
-                    value: page.number(page.readings.skeptic * 12, 1) + " Stirnrunzeln/min"
+                    value: page.number(page.readings.skeptic * 12, 1)
+                    unit: qsTr("Stirnrunzeln/min")
                     level: page.readings.skeptic
                 }
-                Reading {
+                Ui.UiReadout {
+                    Layout.fillWidth: true
                     theme: page.theme
+                    warnAt: 0.85
                     label: qsTr("WLAN-Smog")
-                    value: page.number(page.readings.wifi * 5, 2) + " Balken/m³"
+                    value: page.number(page.readings.wifi * 5, 2)
+                    unit: qsTr("Balken/m³")
                     level: page.readings.wifi
                 }
             }

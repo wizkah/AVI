@@ -2,6 +2,12 @@
 
 Format: neueste Einträge oben, Gruppen *Hinzugefügt / Geändert / Behoben*.
 
+## [0.12.0] – 2026-12-21
+### Geändert
+- Analysenator mit den Instrumenten aus **krelantis::ui**: VU-Meter, Kompass, Verlauf mit Zeitachse und Messwerte (ADR 0016).
+### Hinzugefügt
+- Windows-Build und Paket (`gui/package-windows.ps1`).
+
 ## [0.11.0] – 2026-12-20
 ### Geändert
 - **Menü-Button** (ADR 0015): bei den Figuren erscheint er nach einem Klick irgendwohin und verschwindet bei einem Klick daneben; beim Analysenator ist er immer da.

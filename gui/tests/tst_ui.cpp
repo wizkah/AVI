@@ -4,6 +4,8 @@
 #include <QSignalSpy>
 #include <QTest>
 
+#include <cmath>
+
 #include "data/rust_gateway.h"
 #include "presentation/view_model.h"
 #include "scene/scene_item.h"
@@ -118,6 +120,12 @@ private slots:
         QTest::qWait(200);
         for (QQuickItem *item : descendants(window->contentItem()))
             QVERIFY2(!QByteArray(item->metaObject()->className()).contains("Slider"), "kein Slider erlaubt");
+        auto *compass = window->findChild<QQuickItem *>("compass");
+        auto *history = window->findChild<QQuickItem *>("history");
+        QVERIFY(compass && history);
+        const double degrees = std::fmod(vm.readings()["heading"].toDouble() * 360.0, 360.0);
+        QVERIFY(std::abs(compass->property("degrees").toDouble() - degrees) < 0.01);
+        QCOMPARE(history->property("sampleCount").toInt(), vm.history().size());
         shot(window, "analysenator");
         QVERIFY(button->isVisible()); // beim Analysenator immer da
         clickCentre(window, button);

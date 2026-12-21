@@ -10,7 +10,8 @@
 - Nutzer-Feedback (Morph): Spitzen müssen sichtbar nach innen FALLEN (radial), alle Objekte formsynchron (kein Phasenversatz); nur Bewegung/Drehung je Objekt eigen (ADR 0009).
 - Bedienung seit 0.6.0 (ADR 0010): Antippen = Auswahlmenü, Formwandel läuft von selbst (ADR 0012), Ziehen bewegt alle (ADR 0011: Streichen = 3D, Kreisen = 2D, ferne langsamer). Ziel Touchscreen, am Mac per Maus.
 - Toolchain (2026-12-20): Qt 6.12.1 (Homebrew), CMake, Ninja, Rust 1.99.1. Bauen und testen: `gui/build.sh`; Screenshots: `AVI_SHOTS=<Ordner> ctest --test-dir gui/build`.
-- krelantis::ui: `/Volumes/ABxStick/src/krelantis-workspace/krelantis.ui`. `UiMenu` warnt wegen `Window.height` am Popup (in `DisplayMenu.qml` umgangen).
+- Windows (2026-12-21): Qt 6.8.3 MSVC 2022 unter `D:\tools\Qt`; `gui/package-windows.ps1 -Qt <Kit>` baut, testet (unsichtbar) und legt die App in `gui/dist` ab. Danach mit `forge` installieren (Slug `avi`).
+- krelantis::ui: Nachbar-Checkout `../krelantis-workspace/krelantis.ui`, sonst der Stand aus `gui/CMakeLists.txt`. Instrumente kommen aus der Bibliothek. `UiMenu` warnt wegen `Window.height` am Popup (in `DisplayMenu.qml` umgangen).
 - Die Tests können kein Fenster aktivieren (macOS), Tastenkürzel (K, Leertaste) sind daher nicht automatisch geprüft.
 - Optik-Wunsch (Nutzer): Hildegard-Brett = nur graue Tetraedersterne (1 groß mittig, 4 klein in den Ecken), KEIN Holzrahmen, KEINE Glasscheibe.
 - Wunsch (Nutzer): Figuren mit Effekten wie die übrige GUI, mit Option auf klare Darstellung; Analysenator ohne Slider, nur fiktiv gemessene Werte.

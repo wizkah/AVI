@@ -31,9 +31,14 @@ int main(int argc, char *argv[])
     viewModel.startClock();
 
     QQmlApplicationEngine engine;
-    // Im App-Bundle liegt krelantis::ui unter Resources/qml, sonst im Build-Verzeichnis.
-    const QString bundled = QDir(QCoreApplication::applicationDirPath()).filePath("../Resources/qml");
-    engine.addImportPath(QDir(bundled).exists() ? bundled : QStringLiteral(AVI_BUILD_QML_DIR));
+    // krelantis::ui liegt im App-Bundle unter Resources/qml, im Windows-Paket unter qml neben dem Programm, sonst im Build-Verzeichnis.
+    const QDir appDir(QCoreApplication::applicationDirPath());
+    QString imports = QStringLiteral(AVI_BUILD_QML_DIR);
+    for (const auto *candidate : {"../Resources/qml", "qml"}) {
+        if (appDir.exists(QString::fromLatin1(candidate) + "/krelantis/ui"))
+            imports = appDir.filePath(QString::fromLatin1(candidate));
+    }
+    engine.addImportPath(imports);
     engine.setInitialProperties({{"viewModel", QVariant::fromValue(&viewModel)}});
     engine.load(QUrl("qrc:/avi/Main.qml"));
     if (engine.rootObjects().isEmpty())

@@ -41,9 +41,11 @@ Window {
     Ui.Theme {
         id: theme
         family: "violet"
-        // Die Vorgaben nennen Windows-Schriften; hier die des Systems.
-        application: ({ fontFamily: Qt.application.font.family, displayFontFamily: Qt.application.font.family,
-                        monoFontFamily: "Menlo" })
+        // Die Vorgaben nennen Windows-Schriften; unter macOS die des Systems.
+        application: Qt.platform.os === "osx"
+                     ? ({ fontFamily: Qt.application.font.family, displayFontFamily: Qt.application.font.family,
+                          monoFontFamily: "Menlo" })
+                     : ({})
         effects: Ui.EffectSettings {
             profile: Ui.EffectSettings.Cinematic
             gridMode: Ui.EffectSettings.GridGpu

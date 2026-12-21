@@ -18,3 +18,4 @@ Format: `NNNN-titel.md` mit Kontext, Entscheidung, Konsequenzen. Akzeptierte ADR
 - [0013 – Qt-Quick-GUI mit krelantis::ui](0013-qt-quick-mit-krelantis-ui.md)
 - [0014 – Umgebungsgrößen werden gemessen, nicht eingestellt](0014-umgebung-wird-gemessen.md)
 - [0015 – Menü-Button, VU-Meter, Kompass und echter Mond](0015-menuknopf-vu-meter-kompass-echter-mond.md)
+- [0016 – Messinstrumente aus krelantis::ui, Windows-Paket](0016-messinstrumente-aus-krelantis-ui.md)

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Avi VERSION 0.11.0 LANGUAGES CXX)
+project(Avi VERSION 0.12.0 LANGUAGES CXX)
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Quick Test ShaderTools)
 qt_standard_project_setup(REQUIRES 6.8)
@@ -16,7 +16,7 @@ if(EXISTS "${KRELANTIS_UI_SOURCE_DIR}/CMakeLists.txt")
 endif()
 FetchContent_Declare(krelantis_ui
     GIT_REPOSITORY https://github.com/wizkah/krelantis.ui.git
-    GIT_TAG aa6e1e9)
+    GIT_TAG 2bf4dae)
 FetchContent_MakeAvailable(krelantis_ui)
 
 # Rust-Kern samt C-Schnittstelle
@@ -30,6 +30,10 @@ add_library(avi_ffi STATIC IMPORTED)
 set_target_properties(avi_ffi PROPERTIES IMPORTED_LOCATION "${FFI_LIB}"
     INTERFACE_INCLUDE_DIRECTORIES "${FFI_DIR}")
 add_dependencies(avi_ffi avi_ffi_build)
+# Systembibliotheken, die die Rust-Standardbibliothek unter Windows braucht.
+if(WIN32)
+    set_property(TARGET avi_ffi APPEND PROPERTY INTERFACE_LINK_LIBRARIES ntdll synchronization userenv ws2_32)
+endif()
 
 qt_add_library(avi_gui STATIC
     src/data/rust_gateway.cpp
@@ -46,7 +50,6 @@ qt_add_resources(avi_gui avi_qml
     PREFIX /avi
     BASE qml
     FILES qml/Main.qml qml/FigureView.qml qml/DisplayMenu.qml qml/Analysenator.qml
-          qml/Reading.qml qml/SegmentMeter.qml qml/Sparkline.qml qml/VuMeter.qml qml/Compass.qml
 )
 
 qt_add_executable(avi MACOSX_BUNDLE src/main.cpp)
@@ -57,6 +60,7 @@ set_target_properties(avi PROPERTIES
     MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
     INSTALL_RPATH_USE_LINK_PATH TRUE)
 target_link_libraries(avi PRIVATE avi_gui)
+set_target_properties(avi PROPERTIES WIN32_EXECUTABLE TRUE)
 target_compile_definitions(avi PRIVATE AVI_BUILD_QML_DIR="${CMAKE_BINARY_DIR}/qml")
 add_dependencies(avi krelantis_ui)
 install(TARGETS avi BUNDLE DESTINATION . RUNTIME DESTINATION bin)
