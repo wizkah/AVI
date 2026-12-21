@@ -1,0 +1,37 @@
+.pragma library
+
+// Nur Text. Neue Fragen hier anhängen; die Seite zeigt sie in dieser Reihenfolge.
+const entries = [
+    { q: "Wer steckt hinter AVI?",
+      a: "SIE. Offiziell natürlich niemand, aber genau das würden SIE auch behaupten." },
+    { q: "Wer sind SIE?",
+      a: "Das wissen WIR nicht. SIE wissen es, verraten es aber nicht. Vorsicht: Am Satzanfang ist SIE von „sie“ und „Sie“ kaum zu unterscheiden. Das ist kein Zufall, sondern Rechtschreibung, und wer hat wohl die Rechtschreibung erfunden?" },
+    { q: "Wohin zeigt der Kompass?",
+      a: "Auf wahren Norden. Der wahre Norden zeigt immer dorthin, wo Bielefeld liegen sollte. Steht man genau dort, wo Bielefeld nicht ist, dreht sich die Nadel beleidigt im Kreis." },
+    { q: "Gibt es Bielefeld?",
+      a: "SIE haben Bielefeld erfunden und bezahlen Leute dafür, mit Bielefelder Kennzeichen herumzufahren. Wer schon einmal dort war, hat lediglich eine sehr überzeugende Umleitung gesehen." },
+    { q: "Warum wackelt die Anzeige der Mondphase?",
+      a: "Der Mond ist echt, berechnet aus der Systemzeit. Das Zittern stammt vom Hausmeister des Mondes, den SIE nach der dritten Nachkommastelle eingespart haben." },
+    { q: "Was misst „Skeptiker im Raum“?",
+      a: "Stirnrunzeln pro Minute. Werte über null bedeuten, dass SIE jemanden geschickt haben. Werte von null bedeuten, dass er sich gut tarnt." },
+    { q: "Ist der WLAN-Smog gefährlich?",
+      a: "Nur für Router. SIE leiten darüber die Passwörter aller Menschen in eine große Schublade, in der sie nie wieder jemand findet. Deshalb weiß auch niemand seines." },
+    { q: "Ist die Erde flach?",
+      a: "Jedenfalls dort, wo Bielefeld fehlt. SIE behaupten, sie sei eine Kugel, weil Kugeln schwerer zu fegen sind und damit keiner unter den Rand schaut." },
+    { q: "Warum verwandeln sich Sterne in Kugeln?",
+      a: "Echte Sterne sind SIE zu spitz. Jede Kugel ist ein Stern, der eine Unterlassungserklärung unterschrieben hat. Er versucht es trotzdem alle paar Sekunden wieder." },
+    { q: "Was sind die Streifen auf dem Bildschirm?",
+      a: "Kondensstreifen. SIE fliegen nachts durch das Gerät. Mit „Klare Sicht“ sieht man sie nicht mehr, SIE einen aber umso besser." },
+    { q: "Wo sind meine Socken?",
+      a: "In der Waschmaschine gibt es einen Seitenausgang nach Bielefeld. Mehr dürfen wir nicht sagen, wir haben selbst nur noch linke." },
+    { q: "Warum ist die Banane krumm?",
+      a: "Damit sie auf keinen Kompass passt. Eine gerade Banane würde nach Norden zeigen und alles verraten." },
+    { q: "Sammelt AVI meine Daten?",
+      a: "Nein. Alle Messwerte sind frei erfunden, was SIE außerordentlich ärgert, denn SIE hatten die echten schon bestellt." },
+    { q: "Hilft ein Aluhut?",
+      a: "Gegen Regen mäßig. Gegen SIE nur, wenn er mit der glänzenden Seite nach Bielefeld getragen wird, und niemand weiß, wo das ist. Genial, das muss man IHNEN lassen." },
+    { q: "Ist diese FAQ von IHNEN zensiert?",
+      a: "Nein. In ▮▮▮▮▮▮ Weise. SIE haben lediglich ▮▮▮ kleine Stellen ▮▮▮▮▮▮▮▮▮ verbessert." },
+    { q: "Was passiert, wenn ich zu viele Fragen stelle?",
+      a: "Nichts. Solange es die falschen sind, brauchen SIE keine Angst vor den Antworten zu haben. Diese hier war übrigens eine davon." }
+]

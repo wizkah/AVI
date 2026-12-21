@@ -6,8 +6,11 @@ Window {
     id: window
 
     required property var viewModel
-    // Klare Sicht gibt es nur für die Figuren; der Analysenator bleibt immer im Krelantis-Kleid.
-    readonly property bool clear: viewModel.figure && viewModel.clearView
+    // Die FAQ liegt über der gewählten Darstellung; der ViewModel-Zustand bleibt darunter erhalten.
+    property bool faqShown: false
+    readonly property bool figureShown: viewModel.figure && !faqShown
+    // Klare Sicht gibt es nur für die Figuren; Analysenator und FAQ bleiben immer im Krelantis-Kleid.
+    readonly property bool clear: figureShown && viewModel.clearView
 
     width: 900
     height: 680
@@ -19,7 +22,7 @@ Window {
 
     // Bei den Figuren erscheint der Menü-Button nach einem Klick irgendwohin, ein weiterer Klick daneben versteckt ihn.
     property bool menuButtonShown: false
-    readonly property bool menuButtonVisible: !viewModel.figure || menuButtonShown
+    readonly property bool menuButtonVisible: !figureShown || menuButtonShown
 
     function openMenu(): void {
         menuButtonShown = true // der Button bleibt neben dem offenen Menü stehen
@@ -86,7 +89,7 @@ Window {
 
         Ui.UiGrid {
             anchors.fill: parent
-            visible: !window.viewModel.figure
+            visible: !window.figureShown
             theme: theme
         }
     }
@@ -106,7 +109,16 @@ Window {
 
     Loader {
         anchors.fill: parent
-        sourceComponent: window.viewModel.figure ? figure : analysenator
+        sourceComponent: window.faqShown ? faq : window.viewModel.figure ? figure : analysenator
+    }
+
+    Component {
+        id: faq
+        Faq {
+            objectName: "faq"
+            theme: theme
+            backdrop: backdrop
+        }
     }
 
     Component {
@@ -152,6 +164,11 @@ Window {
         parent: window.contentItem
         theme: theme
         viewModel: window.viewModel
+        faqShown: window.faqShown
+        onFaqRequested: {
+            window.faqShown = true
+        }
+        onDisplayChosen: window.faqShown = false
     }
 
     Shortcut {

@@ -54,6 +54,7 @@ qt_add_resources(avi_gui avi_qml
     PREFIX /avi
     BASE qml
     FILES qml/Main.qml qml/FigureView.qml qml/DisplayMenu.qml qml/Analysenator.qml
+          qml/Faq.qml qml/FaqEntries.js
 )
 
 qt_add_executable(avi MACOSX_BUNDLE src/main.cpp)

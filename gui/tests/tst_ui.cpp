@@ -117,10 +117,10 @@ private slots:
         QTRY_VERIFY(menu->property("visible").toBool());
         QVERIFY(button->isVisible()); // der Button bleibt beim offenen Menü stehen
         shot(window, "menu");
-        // Letzter Eintrag: "Klare Sicht" abschalten, per Zeiger wie der Nutzer.
+        // Drittletzter Eintrag (vor Trenner und FAQ): "Klare Sicht" abschalten, per Zeiger wie der Nutzer.
         QQuickItem *entry = nullptr;
         const int count = menu->property("count").toInt();
-        QVERIFY(QMetaObject::invokeMethod(menu, "itemAt", Q_RETURN_ARG(QQuickItem *, entry), Q_ARG(int, count - 1)));
+        QVERIFY(QMetaObject::invokeMethod(menu, "itemAt", Q_RETURN_ARG(QQuickItem *, entry), Q_ARG(int, count - 3)));
         QTest::mouseClick(window, Qt::LeftButton, {},
                           entry->mapToScene(QPointF(entry->width() / 2, entry->height() / 2)).toPoint());
         QTRY_VERIFY(!vm.clearView());
@@ -166,6 +166,23 @@ private slots:
         QMetaObject::invokeMethod(menu, "close");
         window->resize(520, 900);
         shot(window, "analysenator-schmal");
+
+        // Die FAQ ist der letzte Menüpunkt; eine Darstellung zu wählen führt wieder zurück.
+        const auto trigger = [&](int index) {
+            clickCentre(window, button);
+            QTRY_VERIFY(menu->property("opened").toBool());
+            QQuickItem *item = nullptr;
+            QVERIFY(QMetaObject::invokeMethod(menu, "itemAt", Q_RETURN_ARG(QQuickItem *, item), Q_ARG(int, index)));
+            clickCentre(window, item);
+            QTRY_VERIFY(!menu->property("visible").toBool());
+        };
+        trigger(menu->property("count").toInt() - 1);
+        QTRY_VERIFY(window->findChild<QQuickItem *>("faq"));
+        shot(window, "faq-schmal");
+        window->resize(900, 680);
+        shot(window, "faq");
+        trigger(vm.displays().size() - 1); // der Analysenator, der darunter noch gewählt ist
+        QTRY_VERIFY(!window->property("faqShown").toBool());
         QVERIFY2(m_warnings.isEmpty(), qPrintable(m_warnings.join('\n')));
     }
 };
