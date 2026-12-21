@@ -49,8 +49,8 @@ mod tests {
     }
 
     #[test]
-    fn catalog_offers_four_designs() {
-        assert_eq!(list_designs(&StaticCatalog).len(), 4);
+    fn catalog_offers_five_designs() {
+        assert_eq!(list_designs(&StaticCatalog).len(), 5);
     }
 
     #[test]

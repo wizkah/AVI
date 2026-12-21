@@ -2,6 +2,13 @@
 
 Format: neueste Einträge oben, Gruppen *Hinzugefügt / Geändert / Behoben*.
 
+## [0.14.0] – 2026-12-21
+### Hinzugefügt
+- Neue Figur und Bauweise **Möbius-Spaghetti-Spule**; sie erscheint beim Start (die Hildegard-Sterne bleiben im Menü).
+- Neue Fragen in der FAQ.
+### Geändert
+- Der Name steht in der Oberfläche und im macOS-Bundle nur noch ausgeschrieben.
+
 ## [0.13.0] – 2026-12-21
 ### Hinzugefügt
 - **Doppelklick** ins Bild dreht die Figuren in 2 s in den Ausgangszustand zurück.

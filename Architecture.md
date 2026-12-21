@@ -55,6 +55,7 @@ erzeugt daraus Pseudo-Messwerte (Orgon-Fluss, Vril-Resonanz, Schwurbel-Index).
 2. Gouda-Pyramiden-Resonator
 3. Tesla-Gurken-Spule
 4. Quanten-Zinnfolienhut-Matrix
+5. Möbius-Spaghetti-Spule
 
 Neue Bauweisen = neuer Eintrag im Katalog.
 

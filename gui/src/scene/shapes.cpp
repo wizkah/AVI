@@ -70,6 +70,49 @@ QList<SceneObject> hildegardStars()
             star(3, -0.72f, 0.62f, 0.13f, 2), star(4, 0.72f, 0.62f, 0.13f, 2)};
 }
 
+// --- Möbius-Spaghetti-Spule --------------------------------------------------------------------
+
+/// Punkt auf einem Möbiusband: `t` läuft einmal um den Ring, `u` quer; dabei dreht sich das Band halb.
+QVector3D mobius(float t, float u)
+{
+    const float r = 1 + u * std::cos(t / 2);
+    return {r * std::cos(t), r * std::sin(t), u * std::sin(t / 2)};
+}
+
+/// Eine Nudel: Schlauch entlang des Bandes im Abstand `u` von der Mitte. Nach einer Runde
+/// schließt sie an die Nudel bei -u an, zusammen ergeben beide eine Schleife.
+void addNoodle(TriMesh &mesh, float u, const QColor &color)
+{
+    constexpr int steps = 96, sides = 6;
+    constexpr float thickness = 0.055f;
+    const auto point = [u](int step, int side) {
+        const float t = 2 * pi * step / steps;
+        const QVector3D along = (mobius(t + 0.01f, u) - mobius(t - 0.01f, u)).normalized();
+        const QVector3D outward(std::cos(t), std::sin(t), 0);
+        const QVector3D first = QVector3D::crossProduct(along, outward).normalized();
+        const QVector3D second = QVector3D::crossProduct(along, first);
+        const float a = 2 * pi * side / sides;
+        return mobius(t, u) + (first * std::cos(a) + second * std::sin(a)) * thickness;
+    };
+    // Am Ende der Runde liegt der Querschnitt gespiegelt; die Enden treffen sich mit dem Partner.
+    for (int i = 0; i < steps; ++i)
+        for (int j = 0; j < sides; ++j) {
+            const QVector3D p00 = point(i, j), p01 = point(i, j + 1), p10 = point(i + 1, j), p11 = point(i + 1, j + 1);
+            mesh.tris << Tri{{p00, p10, p11}, color} << Tri{{p00, p11, p01}, color};
+        }
+}
+
+QList<SceneObject> mobiusSpaghetti()
+{
+    const QColor pasta(0xF4, 0xD0, 0x6F), dente(0xE3, 0xB2, 0x45);
+    TriMesh mesh;
+    for (int strand = -2; strand <= 2; ++strand)
+        addNoodle(mesh, strand * 0.15f, strand % 2 == 0 ? pasta : dente);
+    QMatrix4x4 rest;
+    rest.rotate(-55, 1, 0, 0); // schräg von vorn, damit die halbe Drehung zu sehen ist
+    return {object(mesh, 0, 0, 0, 0.42f, QColor(0xEC, 0xC2, 0x5A), rest)};
+}
+
 // --- Gouda-Pyramide ----------------------------------------------------------------------------
 
 QList<SceneObject> goudaPyramide()
@@ -170,6 +213,7 @@ QList<SceneObject> zinnfolie()
 const QList<ShapeInfo> &shapeCatalog()
 {
     static const QList<ShapeInfo> catalog{
+        {QStringLiteral("mobius-spaghetti"), QStringLiteral("Möbius-Spaghetti-Spule"), mobiusSpaghetti},
         {QStringLiteral("hildegard-orgon"), QStringLiteral("Hildegard-Sterne"), hildegardStars},
         {QStringLiteral("gouda-pyramide"), QStringLiteral("Gouda-Pyramide"), goudaPyramide},
         {QStringLiteral("gurken-spule"), QStringLiteral("Gurken"), gurken},

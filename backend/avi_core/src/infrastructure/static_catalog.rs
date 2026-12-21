@@ -7,7 +7,7 @@ pub struct StaticCatalog;
 
 impl DesignCatalog for StaticCatalog {
     fn all(&self) -> Vec<Design> {
-        vec![hildegard(), gouda(), gurke(), zinnfolie()]
+        vec![spaghetti(), hildegard(), gouda(), gurke(), zinnfolie()]
     }
 }
 
@@ -20,6 +20,24 @@ fn design(id: &str, name: &str, tagline: &str, lore: &str, mystique: f32, layers
         mystique,
         layers,
     }
+}
+
+fn spaghetti() -> Design {
+    design(
+        "mobius-spaghetti",
+        "Möbius-Spaghetti-Spule",
+        "Eine Nudel, eine Seite, kein Ende.",
+        "Spaghetti mit halber Drehung um Kupfer gewickelt: Das Vril findet hinein, aber keine Rückseite, \
+         um wieder hinauszukommen.",
+        0.95,
+        vec![
+            Layer::new(Spaghetti, 9.0),
+            Layer::new(Kupfer, 2.0),
+            Layer::new(Spaghetti, 9.0),
+            Layer::new(Kupfer, 2.0),
+            Layer::new(Spaghetti, 9.0),
+        ],
+    )
 }
 
 fn hildegard() -> Design {

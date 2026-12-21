@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Avi VERSION 0.13.0 LANGUAGES CXX)
+project(Avi VERSION 0.14.0 LANGUAGES CXX)
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Quick Test ShaderTools)
 qt_standard_project_setup(REQUIRES 6.8)
@@ -61,7 +61,7 @@ qt_add_executable(avi MACOSX_BUNDLE src/main.cpp)
 set_target_properties(avi PROPERTIES
     OUTPUT_NAME "Acroamatic Vril Impostator"
     MACOSX_BUNDLE_GUI_IDENTIFIER de.krelantis.avi
-    MACOSX_BUNDLE_BUNDLE_NAME "AVI"
+    MACOSX_BUNDLE_BUNDLE_NAME "Acroamatic Vril Impostator"
     MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
     INSTALL_RPATH_USE_LINK_PATH TRUE)
 target_link_libraries(avi PRIVATE avi_gui)

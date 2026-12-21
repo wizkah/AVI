@@ -17,14 +17,17 @@ pub enum Material {
     Essiggurke,
     Alufolie,
     Wollsocke,
+    Spaghetti,
 }
 
 impl Material {
     pub fn kind(self) -> Kind {
         match self {
-            Material::Dinkelspelz | Material::Gouda | Material::Essiggurke | Material::Wollsocke => {
-                Kind::Organic
-            }
+            Material::Dinkelspelz
+            | Material::Gouda
+            | Material::Essiggurke
+            | Material::Wollsocke
+            | Material::Spaghetti => Kind::Organic,
             Material::Eisenwolle | Material::Kupfer | Material::Alufolie => Kind::Metallic,
             Material::Bergkristall => Kind::Mineral,
         }
@@ -41,6 +44,7 @@ impl Material {
             Material::Eisenwolle => 0.55,
             Material::Wollsocke => 0.4,
             Material::Alufolie => 0.3,
+            Material::Spaghetti => 0.75, // al dente
         }
     }
 
@@ -54,6 +58,7 @@ impl Material {
             Material::Essiggurke => "Essiggurke",
             Material::Alufolie => "Alufolie",
             Material::Wollsocke => "Wollsocke",
+            Material::Spaghetti => "Spaghetti (al dente)",
         }
     }
 }

@@ -25,7 +25,7 @@ public:
 
     QList<Design> designs() const override
     {
-        return {{"hildegard-orgon", "H", "", "", {}}, {"gurken-spule", "G", "", "", {}}};
+        return {{"mobius-spaghetti", "M", "", "", {}}, {"gurken-spule", "G", "", "", {}}};
     }
     std::unique_ptr<Simulation> start(const QString &id) override
     {
@@ -44,8 +44,8 @@ private slots:
     {
         FakeGateway gateway;
         ViewModel vm(gateway);
-        QCOMPARE(vm.display(), "hildegard-orgon");
-        QCOMPARE(gateway.started, QStringList{"hildegard-orgon"});
+        QCOMPARE(vm.display(), "mobius-spaghetti");
+        QCOMPARE(gateway.started, QStringList{"mobius-spaghetti"});
         QCOMPARE(vm.readings()["moonPhase"].toDouble(), 0.5);
     }
 
