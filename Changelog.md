@@ -2,6 +2,14 @@
 
 Format: neueste Einträge oben, Gruppen *Hinzugefügt / Geändert / Behoben*.
 
+## [0.13.0] – 2026-12-21
+### Hinzugefügt
+- **Doppelklick** ins Bild dreht die Figuren in 2 s in den Ausgangszustand zurück.
+- Kompass-Label **Wahrer Norden**; er zeigt nach **Bielefeld** (Systemkompass und Standort unter Windows, ohne Standort 127°; ADR 0017).
+### Geändert
+- Der Menü-Button bleibt beim offenen Menü stehen.
+- Der Formwandel zur Kugel ruht vorerst.
+
 ## [0.12.0] – 2026-12-21
 ### Geändert
 - Analysenator mit den Instrumenten aus **krelantis::ui**: VU-Meter, Kompass, Verlauf mit Zeitachse und Messwerte (ADR 0016).

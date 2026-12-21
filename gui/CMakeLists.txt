@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Avi VERSION 0.12.0 LANGUAGES CXX)
+project(Avi VERSION 0.13.0 LANGUAGES CXX)
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Quick Test ShaderTools)
 qt_standard_project_setup(REQUIRES 6.8)
@@ -37,6 +37,7 @@ endif()
 
 qt_add_library(avi_gui STATIC
     src/data/rust_gateway.cpp
+    src/data/device_sensors.cpp
     src/presentation/view_model.cpp
     src/scene/mesh.cpp
     src/scene/shapes.cpp
@@ -46,6 +47,9 @@ qt_add_library(avi_gui STATIC
 )
 target_include_directories(avi_gui PUBLIC src)
 target_link_libraries(avi_gui PUBLIC Qt6::Quick avi_ffi)
+if(WIN32)
+    target_link_libraries(avi_gui PRIVATE windowsapp) # WinRT für Kompass und Standort
+endif()
 qt_add_resources(avi_gui avi_qml
     PREFIX /avi
     BASE qml

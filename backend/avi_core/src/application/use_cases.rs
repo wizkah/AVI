@@ -28,6 +28,7 @@ fn find_design(catalog: &dyn DesignCatalog, design_id: &str) -> Result<Design, A
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::application::ports::DeviceReading;
     use crate::domain::params::Params;
     use crate::infrastructure::static_catalog::StaticCatalog;
     use crate::infrastructure::xorshift::XorShift;
@@ -36,7 +37,7 @@ mod tests {
     struct Fixed(Params);
 
     impl Sensor for Fixed {
-        fn measure(&mut self, _dt_ms: u32) -> Params {
+        fn measure(&mut self, _dt_ms: u32, _device: DeviceReading) -> Params {
             self.0
         }
     }
@@ -44,7 +45,7 @@ mod tests {
     fn run(id: &str, params: Params, steps: u32) -> f32 {
         let mut sim =
             start_simulation(&StaticCatalog, id, Box::new(Fixed(params)), Box::new(XorShift::new(42))).unwrap();
-        (0..steps).map(|_| sim.step(100)).last().unwrap().vril_resonance
+        (0..steps).map(|_| sim.step(100, DeviceReading::default())).last().unwrap().vril_resonance
     }
 
     #[test]

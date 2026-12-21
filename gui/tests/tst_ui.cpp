@@ -1,7 +1,9 @@
+#include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QSignalSpy>
+#include <QStyleHints>
 #include <QTest>
 
 #include <cmath>
@@ -12,11 +14,21 @@
 
 using namespace avi;
 
+/// Gerätesensoren zum Einstellen; leer heißt: keine vorhanden.
+class FakeSensors : public DeviceSensors {
+public:
+    std::optional<double> heading;
+    std::optional<double> headingDegrees() override { return heading; }
+    std::optional<GeoPosition> here;
+    std::optional<GeoPosition> position() override { return here; }
+};
+
 /// Lädt die echte Oberfläche. Mit AVI_SHOTS=<Ordner> entstehen Bildschirmfotos.
 class TestUi : public QObject {
     Q_OBJECT
 
-    RustGateway m_gateway;
+    FakeSensors m_sensors;
+    RustGateway m_gateway{m_sensors};
     QStringList m_warnings;
 
     static QList<QQuickItem *> descendants(QQuickItem *item)
@@ -103,7 +115,7 @@ private slots:
         QTRY_VERIFY(button->isVisible());
         clickCentre(window, button);
         QTRY_VERIFY(menu->property("visible").toBool());
-        QVERIFY(!button->isVisible());
+        QVERIFY(button->isVisible()); // der Button bleibt beim offenen Menü stehen
         shot(window, "menu");
         // Letzter Eintrag: "Klare Sicht" abschalten, per Zeiger wie der Nutzer.
         QQuickItem *entry = nullptr;
@@ -113,6 +125,14 @@ private slots:
                           entry->mapToScene(QPointF(entry->width() / 2, entry->height() / 2)).toPoint());
         QTRY_VERIFY(!vm.clearView());
         QTRY_VERIFY(!menu->property("visible").toBool());
+
+        // Doppelklick: die Figur dreht zurück, der Button bleibt wie er war.
+        const bool shown = button->isVisible();
+        QSignalSpy resets(window->findChild<QQuickItem *>("scene"), SIGNAL(doubleTapped(bool)));
+        QTest::qWait(QGuiApplication::styleHints()->mouseDoubleClickInterval() + 100);
+        QTest::mouseDClick(window, Qt::LeftButton, {}, away);
+        QCOMPARE(resets.size(), 1);
+        QCOMPARE(button->isVisible(), shown);
 
         vm.selectDisplay(ViewModel::analysenator);
         for (int i = 0; i < 60; ++i)
@@ -126,6 +146,19 @@ private slots:
         const double degrees = std::fmod(vm.readings()["heading"].toDouble() * 360.0, 360.0);
         QVERIFY(std::abs(compass->property("degrees").toDouble() - degrees) < 0.01);
         QCOMPARE(history->property("sampleCount").toInt(), vm.history().size());
+        QVERIFY(window->findChild<QQuickItem *>("compassLabel"));
+        // Ohne Kompass steht wahrer Norden bei 127°; mit Kompass auf 127° genau voraus.
+        QVERIFY(std::abs(compass->property("degrees").toDouble() - 233) < 5);
+        m_sensors.heading = 127;
+        vm.tick();
+        QVERIFY(std::abs(std::remainder(compass->property("degrees").toDouble(), 360.0)) < 5);
+        m_sensors.heading.reset();
+        // Von Süden aus liegt Bielefeld genau im Norden.
+        m_sensors.here = GeoPosition{50.0, 8.5325};
+        vm.tick();
+        QVERIFY(std::abs(std::remainder(compass->property("degrees").toDouble(), 360.0)) < 5);
+        m_sensors.here.reset();
+        vm.tick();
         shot(window, "analysenator");
         QVERIFY(button->isVisible()); // beim Analysenator immer da
         clickCentre(window, button);

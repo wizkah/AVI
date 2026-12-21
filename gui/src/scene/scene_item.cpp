@@ -82,7 +82,7 @@ void SceneItem::appendObject(QList<QSGGeometry::ColoredPoint2D> &out, int index)
 {
     static const QVector3D light = QVector3D(-0.45f, -0.55f, 0.7f).normalized();
     const SceneObject &o = m_objects[index];
-    const float m = morphRoundness(m_time);
+    const float m = morphEnabled ? morphRoundness(m_time) : 0;
     QMatrix4x4 rest;
     rest.rotate(qRadiansToDegrees(restPose(o.motion).roll), 0, 0, 1);
     const QMatrix4x4 rotation = m_interaction.rotationOf(index) * rest;
@@ -207,8 +207,17 @@ void SceneItem::mouseReleaseEvent(QMouseEvent *event)
     remember(event->position());
     if (m_dragging)
         m_interaction.fling(releaseVelocity(), m_turn, event->position(), centers(), reach());
-    else if (!m_caught)
+    m_tapped = !m_dragging && !m_caught;
+    if (m_tapped)
         emit tapped(event->position());
+}
+
+void SceneItem::mouseDoubleClickEvent(QMouseEvent *event)
+{
+    m_interaction.reset();
+    m_caught = true; // das zugehörige Loslassen ist kein weiteres Antippen
+    emit doubleTapped(m_tapped);
+    event->accept();
 }
 
 void SceneItem::remember(QPointF position)

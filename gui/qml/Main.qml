@@ -22,13 +22,8 @@ Window {
     readonly property bool menuButtonVisible: !viewModel.figure || menuButtonShown
 
     function openMenu(): void {
-        menuButtonShown = false
+        menuButtonShown = true // der Button bleibt neben dem offenen Menü stehen
         menu.popup(menuButton.x, menuButton.y + menuButton.height + 4)
-    }
-
-    Connections {
-        target: window.viewModel
-        function onDisplayChanged() { window.menuButtonShown = false }
     }
 
     Component.onCompleted: {
@@ -121,6 +116,11 @@ Window {
             viewModel: window.viewModel
             // Ein Klick irgendwohin zeigt den Button, ein Klick daneben versteckt ihn wieder.
             onTapped: window.menuButtonShown = !window.menuButtonShown
+            // Ein Doppelklick gilt nur der Figur: er nimmt das Umschalten des ersten Klicks zurück.
+            onDoubleTapped: followsTap => {
+                if (followsTap)
+                    window.menuButtonShown = !window.menuButtonShown
+            }
         }
     }
 

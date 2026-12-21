@@ -10,6 +10,7 @@ Item {
     required property Ui.Theme theme
     required property var viewModel
     signal tapped(point position)
+    signal doubleTapped(bool followsTap)
 
     Ui.UiSignalSurface {
         id: signalSurface
@@ -34,6 +35,7 @@ Item {
             layer.samples: 4
             layer.smooth: true
             onTapped: position => view.tapped(position)
+            onDoubleTapped: followsTap => view.doubleTapped(followsTap)
         }
     }
 }

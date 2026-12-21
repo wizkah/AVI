@@ -26,12 +26,15 @@ signals:
     void shapeIdChanged();
     void glowChanged();
     void tapped(const QPointF &position);
+    /// Die Figur dreht zurück; `followsTap`: der erste Klick wurde schon als Antippen gemeldet.
+    void doubleTapped(bool followsTap);
 
 protected:
     QSGNode *updatePaintNode(QSGNode *old, UpdatePaintNodeData *) override;
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
+    void mouseDoubleClickEvent(QMouseEvent *event) override;
     void itemChange(ItemChange change, const ItemChangeData &data) override;
 
 private:
@@ -64,6 +67,7 @@ private:
     int m_turn = 0;
     bool m_dragging = false;
     bool m_caught = false;
+    bool m_tapped = false;
 };
 
 } // namespace avi

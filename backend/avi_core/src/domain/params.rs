@@ -9,7 +9,7 @@ pub struct Params {
     pub skeptic: f32,
     /// WLAN-Dichte im Raum (noch größerer Störfaktor).
     pub wifi: f32,
-    /// Kurs des Geräts, Bruchteil des Kreises: 0 = Nord, 0.25 = Ost.
+    /// Kurs des Geräts gegen den wahren Norden, Bruchteil des Kreises: 0 = Nord, 0.25 = Ost.
     pub heading: f32,
 }
 

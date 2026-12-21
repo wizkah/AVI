@@ -1,5 +1,5 @@
-use crate::application::ports::{NoiseSource, Sensor};
-use crate::domain::environment::{advance_moon, moon_phase_at, steer, tremble, turn, wander};
+use crate::application::ports::{DeviceReading, NoiseSource, Sensor};
+use crate::domain::environment::{advance_moon, moon_phase_at, tremble, true_heading, vary, wander};
 use crate::domain::params::Params;
 
 const INTENTION: Quantity = Quantity {
@@ -66,28 +66,25 @@ impl Channel {
     }
 }
 
-/// Erfundenes Messgerät: Der Mond folgt dem echten Kalender (`unix_ms` kommt von außen), Kurs,
-/// Intention, Skeptiker und WLAN ändern sich von selbst.
+/// Erfundenes Messgerät: Der Mond folgt dem echten Kalender (`unix_ms` kommt von außen), der Kurs
+/// dem Systemkompass und der Peilung nach Bielefeld; wahrer Norden, Intention, Skeptiker und WLAN schwanken von selbst.
 pub struct DriftingSensor {
     noise: Box<dyn NoiseSource>,
     moon: f32,
     moon_wobble: f32,
-    heading: f32,
-    turn_rate: f32,
+    north_variation: f32,
     intention: Channel,
     skeptic: Channel,
     wifi: Channel,
 }
 
 impl DriftingSensor {
-    pub fn new(mut noise: Box<dyn NoiseSource>, unix_ms: u64) -> Self {
-        let heading = (noise.next_signed() + 1.0) / 2.0;
+    pub fn new(noise: Box<dyn NoiseSource>, unix_ms: u64) -> Self {
         Self {
             noise,
             moon: moon_phase_at(unix_ms),
             moon_wobble: 0.5,
-            heading,
-            turn_rate: 0.0,
+            north_variation: 0.0,
             intention: Channel::new(INTENTION),
             skeptic: Channel::new(SKEPTIC),
             wifi: Channel::new(WIFI),
@@ -96,13 +93,12 @@ impl DriftingSensor {
 }
 
 impl Sensor for DriftingSensor {
-    fn measure(&mut self, dt_ms: u32) -> Params {
+    fn measure(&mut self, dt_ms: u32, device: DeviceReading) -> Params {
         self.moon = advance_moon(self.moon, dt_ms);
-        self.turn_rate = steer(self.turn_rate, self.noise.next_signed(), dt_ms);
-        self.heading = turn(self.heading, self.turn_rate, dt_ms);
+        self.north_variation = vary(self.north_variation, self.noise.next_signed(), dt_ms);
         self.moon_wobble = wander(self.moon_wobble, 0.5, self.noise.next_signed(), dt_ms);
         let shaky_heading = tremble(
-            self.heading,
+            true_heading(device.heading, device.position, self.north_variation),
             (self.noise.next_signed() + 1.0) / 2.0,
             HEADING_TREMBLE,
         );
@@ -127,7 +123,7 @@ mod tests {
 
     fn readings(seed: u64) -> Vec<Params> {
         let mut sensor = DriftingSensor::new(Box::new(XorShift::new(seed)), NOW_MS);
-        (0..6_000).map(|_| sensor.measure(100)).collect()
+        (0..6_000).map(|_| sensor.measure(100, DeviceReading::default())).collect()
     }
 
     #[test]
@@ -154,13 +150,13 @@ mod tests {
     }
 
     #[test]
-    fn the_compass_keeps_turning() {
+    fn the_compass_wavers_slightly_around_true_north() {
         let r = readings(4);
-        let spread = r
+        let (lo, hi) = r
             .iter()
-            .map(|p| p.heading)
-            .fold((1.0f32, 0.0f32), |(lo, hi), h| (lo.min(h), hi.max(h)));
-        assert!(spread.1 - spread.0 > 0.05, "{spread:?}");
-        assert!(r.iter().all(|p| (0.0..1.0).contains(&p.heading)));
+            .map(|p| p.heading * 360.0)
+            .fold((360.0f32, 0.0f32), |(lo, hi), h| (lo.min(h), hi.max(h)));
+        assert!(lo > 228.0 && hi < 238.0, "{lo}..{hi}");
+        assert!(hi - lo > 1.0, "reading never wavers");
     }
 }

@@ -8,6 +8,9 @@
 
 namespace avi {
 
+/// Der Formwandel zur Kugel ruht vorerst (ADR 0017); die Figuren behalten ihre Form.
+inline constexpr bool morphEnabled = false;
+
 /// Dauer eines Durchgangs Stern → Kugel → Stern.
 inline constexpr double morphCycleSeconds = 4.0;
 

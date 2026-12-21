@@ -131,6 +131,15 @@ Flickable {
                     windNames: [qsTr("N"), qsTr("NO"), qsTr("O"), qsTr("SO"), qsTr("S"), qsTr("SW"), qsTr("W"), qsTr("NW")]
                     Accessible.name: qsTr("Kompass, wahrer Norden")
                 }
+                Text {
+                    objectName: "compassLabel"
+                    Layout.alignment: Qt.AlignHCenter
+                    text: "▲ " + qsTr("Wahrer Norden")
+                    color: page.theme.readoutText
+                    font.family: page.theme.displayFontFamily
+                    font.pixelSize: page.theme.fontSize
+                    Accessible.ignored: true // der Kompass nennt sich selbst so
+                }
                 Ui.UiReadout {
                     Layout.fillWidth: true
                     theme: page.theme

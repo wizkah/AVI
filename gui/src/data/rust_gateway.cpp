@@ -6,6 +6,8 @@
 #include <QDateTime>
 #include <QRandomGenerator>
 
+#include <limits>
+
 #include "avi_ffi.h"
 
 namespace avi {
@@ -41,18 +43,23 @@ Telemetry toTelemetry(const QJsonObject &o)
 
 class RustSimulation : public Simulation {
 public:
-    explicit RustSimulation(AviSimulation *handle) : m_handle(handle) {}
+    RustSimulation(AviSimulation *handle, DeviceSensors &sensors) : m_handle(handle), m_sensors(sensors) {}
     ~RustSimulation() override { avi_simulation_free(m_handle); }
     RustSimulation(const RustSimulation &) = delete;
     RustSimulation &operator=(const RustSimulation &) = delete;
 
     Telemetry step(int dtMs) override
     {
-        return toTelemetry(takeJson(avi_simulation_step(m_handle, uint32_t(dtMs))).object());
+        constexpr double unknown = std::numeric_limits<double>::quiet_NaN();
+        const double heading = m_sensors.headingDegrees().value_or(unknown);
+        const GeoPosition here = m_sensors.position().value_or(GeoPosition{unknown, unknown});
+        return toTelemetry(takeJson(avi_simulation_step(m_handle, uint32_t(dtMs), heading, here.latitude,
+                                                        here.longitude)).object());
     }
 
 private:
     AviSimulation *m_handle;
+    DeviceSensors &m_sensors;
 };
 
 } // namespace
@@ -72,7 +79,7 @@ std::unique_ptr<Simulation> RustGateway::start(const QString &designId)
                                              quint64(QDateTime::currentMSecsSinceEpoch()));
     if (!handle)
         return nullptr;
-    return std::make_unique<RustSimulation>(handle);
+    return std::make_unique<RustSimulation>(handle, m_sensors);
 }
 
 } // namespace avi

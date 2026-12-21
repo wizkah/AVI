@@ -1,4 +1,4 @@
-use crate::application::ports::{NoiseSource, Sensor};
+use crate::application::ports::{DeviceReading, NoiseSource, Sensor};
 use crate::domain::design::Design;
 use crate::domain::params::Params;
 use crate::domain::physics;
@@ -25,8 +25,8 @@ impl Simulation {
     }
 
     /// Integration: koordiniert nur, rechnet nicht selbst.
-    pub fn step(&mut self, dt_ms: u32) -> Telemetry {
-        self.params = self.sensor.measure(dt_ms);
+    pub fn step(&mut self, dt_ms: u32, device: DeviceReading) -> Telemetry {
+        self.params = self.sensor.measure(dt_ms, device);
         self.advance_state(dt_ms);
         self.snapshot()
     }

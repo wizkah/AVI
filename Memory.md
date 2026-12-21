@@ -18,3 +18,4 @@
 - Szene: `gui/src/scene`; neue Abbildung = Eintrag in `shapeCatalog`.
 - Mesh-Falle: Laplace-Glättung auf der Kugel quetscht Dreiecke an hoher Valenz; geodätisches Teilen der projizierten Basisdreiecke funktioniert.
 - Seit 0.11.0 (ADR 0015): Menü bei Figuren nur über Button (Klick irgendwohin zeigt ihn, Klick daneben versteckt ihn), Mond echt aus Systemzeit, Kompass/VU-Meter im Analysenator.
+- Seit 0.13.0 (ADR 0017): Morphen ruht vorerst (Nutzerwunsch); „wahrer Norden“ zeigt immer nach Bielefeld (ohne Standort 127°); der Menü-Button bleibt beim offenen Menü stehen.

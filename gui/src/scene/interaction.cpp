@@ -38,6 +38,7 @@ QMatrix4x4 turnBy(const Segment &s, QPointF arm, double speed)
 
 void Interaction::move(const Segment &segment, QPointF finger, const QList<QPointF> &centers, double reach)
 {
+    m_returnFrom.clear(); // wer zieht, übernimmt
     for (int i = 0; i < m_orientations.size(); ++i) {
         const double d = length(finger - centers[i]) / reach;
         const double speed = std::max(slowest, 1 / (1 + d * d));
@@ -53,8 +54,33 @@ void Interaction::fling(QPointF velocity, int turn, QPointF finger, const QList<
     m_fling = Fling{velocity * (std::min(speed, fastest) / speed), turn, finger, centers, reach};
 }
 
+void Interaction::reset()
+{
+    m_fling.reset();
+    m_returnFrom.clear();
+    for (const QMatrix4x4 &m : std::as_const(m_orientations))
+        m_returnFrom.append(QQuaternion::fromRotationMatrix(m.toGenericMatrix<3, 3>()).normalized());
+    m_returned = 0;
+}
+
+void Interaction::advanceReset(double seconds)
+{
+    m_returned += seconds;
+    const float done = smoothStep(float(std::min(1.0, m_returned / resetSeconds)));
+    for (int i = 0; i < m_returnFrom.size(); ++i) {
+        QMatrix4x4 m;
+        if (done < 1)
+            m.rotate(QQuaternion::slerp(m_returnFrom[i], QQuaternion(), done));
+        m_orientations[i] = m;
+    }
+    if (done >= 1)
+        m_returnFrom.clear();
+}
+
 void Interaction::advance(double seconds)
 {
+    if (isResetting())
+        advanceReset(seconds);
     if (!m_fling)
         return;
     move({m_fling->velocity * seconds, m_fling->turn}, m_fling->finger, m_fling->centers, m_fling->reach);

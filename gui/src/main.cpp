@@ -22,7 +22,8 @@ int main(int argc, char *argv[])
     Q_INIT_RESOURCE(avi_qml);
     avi::SceneItem::registerType();
 
-    avi::RustGateway gateway;
+    avi::SystemSensors sensors;
+    avi::RustGateway gateway(sensors);
     avi::ViewModel viewModel(gateway);
     QSettings settings;
     viewModel.setClearView(settings.value("clearView", false).toBool());

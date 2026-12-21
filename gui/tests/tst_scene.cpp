@@ -81,6 +81,22 @@ private slots:
         interaction.grab();
         QVERIFY(!interaction.isFlinging());
     }
+
+    void resetTurnsBackSmoothlyWithinTwoSeconds()
+    {
+        Interaction interaction(1);
+        interaction.move({QPointF(100, 40), 0}, {}, {QPointF()}, 100);
+        const QMatrix4x4 turned = interaction.rotationOf(0);
+        interaction.reset();
+        interaction.grab(); // Festhalten allein bricht die Rückkehr nicht ab
+        interaction.advance(resetSeconds / 2);
+        QVERIFY(interaction.isResetting());
+        QVERIFY(!interaction.rotationOf(0).isIdentity());
+        QVERIFY(!qFuzzyCompare(interaction.rotationOf(0), turned));
+        interaction.advance(resetSeconds / 2);
+        QVERIFY(!interaction.isResetting());
+        QVERIFY(interaction.rotationOf(0).isIdentity());
+    }
 };
 
 QTEST_APPLESS_MAIN(TestScene)
