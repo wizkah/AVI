@@ -24,16 +24,20 @@ pub extern "C" fn avi_designs_json() -> *mut c_char {
 /// # Safety
 /// `design_id` ist NULL oder eine nullterminierte Zeichenkette.
 #[no_mangle]
-pub unsafe extern "C" fn avi_simulation_start(design_id: *const c_char, seed: u64) -> *mut AviSimulation {
+pub unsafe extern "C" fn avi_simulation_start(
+    design_id: *const c_char,
+    seed: u64,
+    unix_ms: u64,
+) -> *mut AviSimulation {
     if design_id.is_null() {
         return std::ptr::null_mut();
     }
     let id = CStr::from_ptr(design_id).to_string_lossy();
-    start(&id, seed).map_or(std::ptr::null_mut(), |s| Box::into_raw(Box::new(AviSimulation(s))))
+    start(&id, seed, unix_ms).map_or(std::ptr::null_mut(), |s| Box::into_raw(Box::new(AviSimulation(s))))
 }
 
-fn start(design_id: &str, seed: u64) -> Option<Simulation> {
-    let sensor = DriftingSensor::new(Box::new(XorShift::new(seed.wrapping_mul(31).wrapping_add(17))));
+fn start(design_id: &str, seed: u64, unix_ms: u64) -> Option<Simulation> {
+    let sensor = DriftingSensor::new(Box::new(XorShift::new(seed.wrapping_mul(31).wrapping_add(17))), unix_ms);
     let noise = XorShift::new(seed);
     use_cases::start_simulation(&StaticCatalog, design_id, Box::new(sensor), Box::new(noise)).ok()
 }
@@ -72,13 +76,14 @@ mod tests {
 
     #[test]
     fn unknown_design_yields_no_simulation() {
-        assert!(start("nope", 1).is_none());
+        assert!(start("nope", 1, 0).is_none());
     }
 
     #[test]
     fn telemetry_json_carries_the_measured_values() {
-        let mut sim = start("gurken-spule", 1).unwrap();
+        let mut sim = start("gurken-spule", 1, 0).unwrap();
         let value: serde_json::Value = serde_json::from_str(&json::telemetry(&sim.step(100))).unwrap();
         assert!(value["measured"]["moonPhase"].is_number());
+        assert!(value["measured"]["heading"].is_number());
     }
 }

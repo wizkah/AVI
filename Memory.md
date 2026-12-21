@@ -4,7 +4,7 @@
 - Sprache: Doku und UI auf Deutsch, Code-Bezeichner Englisch (Fachbegriffe wie Orgon/Vril bleiben).
 - Pfad: `/Volumes/ABxStick/src/AVI` (Volume muss gemountet sein). Lokal gebaute Apps nur über `forge` installieren (`forge guide` lesen), Apps-Root `/Volumes/ABxStick/krelantis.apps`.
 - Regeln in `Rules.md` und `Architecture.md` sind fix; Änderungen nur per ADR.
-- Ideen-Backlog: weitere Bauweisen (Mobius-Spaghetti-Spule, Kristall-Fondue), Aura-Sound, Mondphase aus echtem Datum, „Skeptiker-Modus“ mit Zufallsbesuch, Export der Messprotokolle als „Peer Review“.
+- Ideen-Backlog: weitere Bauweisen (Mobius-Spaghetti-Spule, Kristall-Fondue), Aura-Sound, „Skeptiker-Modus“ mit Zufallsbesuch, Export der Messprotokolle als „Peer Review“.
 - Nutzer-Feedback (Szene): jedes Objekt bewegt sich um den EIGENEN Schwerpunkt (5 Sterne = 5 Schwerpunkte); 3D-Sterne müssen echte Sterne sein (Tetraederstern); Morphen = Stern→Kugel→Stern im selben Objekt (Spitzen fallen nach innen), NICHT Wechsel zur nächsten Abbildung und kein Heranzoomen.
 - Nutzer-Feedback (UI/Morph): nur EINE Auswahlreihe (Abbildungen + Analysenator, Abbildung wählt Bauweise mit); Stern-Mesh = erst perfekter Stern, später perfekte Kugel (zwei Konfigurationen derselben Ecken, ADR 0008), kein radiales „Verbiegen“.
 - Nutzer-Feedback (Morph): Spitzen müssen sichtbar nach innen FALLEN (radial), alle Objekte formsynchron (kein Phasenversatz); nur Bewegung/Drehung je Objekt eigen (ADR 0009).
@@ -16,3 +16,4 @@
 - Wunsch (Nutzer): Figuren mit Effekten wie die übrige GUI, mit Option auf klare Darstellung; Analysenator ohne Slider, nur fiktiv gemessene Werte.
 - Szene: `gui/src/scene`; neue Abbildung = Eintrag in `shapeCatalog`.
 - Mesh-Falle: Laplace-Glättung auf der Kugel quetscht Dreiecke an hoher Valenz; geodätisches Teilen der projizierten Basisdreiecke funktioniert.
+- Seit 0.11.0 (ADR 0015): Menü bei Figuren nur über Button (Klick irgendwohin zeigt ihn, Klick daneben versteckt ihn), Mond echt aus Systemzeit, Kompass/VU-Meter im Analysenator.

@@ -9,78 +9,56 @@ Flickable {
 
     required property Ui.Theme theme
     required property var viewModel
-    signal menuRequested(point position)
+    // Hintergrund für das Glas der Panels; liegt hinter ihnen im selben Fenster.
+    property Item backdrop: null
 
     readonly property var readings: viewModel.readings
-    readonly property var design: viewModel.design
+    readonly property string verdict: readings.verdict
     readonly property bool wide: width >= 760
 
     function percent(value: real): string {
         return value.toFixed(0) + " %"
     }
 
+    // Acht Phasen; 0 und 1 sind Neumond, bis 0,5 nimmt der Mond zu.
     function moonName(phase: real): string {
-        const names = [qsTr("Neumond"), qsTr("Sichel"), qsTr("Halbmond"), qsTr("Dreiviertel"), qsTr("Vollmond")]
-        return names[Math.round((1 - Math.abs(2 * phase - 1)) * 4)]
+        const names = [qsTr("Neumond"), qsTr("Zunehmende Sichel"), qsTr("Erstes Viertel"), qsTr("Zunehmender Mond"),
+                       qsTr("Vollmond"), qsTr("Abnehmender Mond"), qsTr("Letztes Viertel"), qsTr("Abnehmende Sichel")]
+        return names[Math.round(phase * 8) % 8]
     }
+
+    // Beleuchteter Anteil der Scheibe in Prozent.
+    function illumination(phase: real): real {
+        return 50 - 50 * Math.cos(2 * Math.PI * phase)
+    }
+
+    onVerdictChanged: vrilPanel.triggerSignalEffect()
 
     function number(value: real, digits: int): string {
         return value.toLocaleString(Qt.locale("de_DE"), "f", digits)
     }
 
     contentWidth: width
-    contentHeight: grid.implicitHeight + 32
+    contentHeight: grid.y + grid.implicitHeight + 16
     clip: true
     boundsBehavior: Flickable.StopAtBounds
-
-    TapHandler {
-        onTapped: point => page.menuRequested(page.mapFromItem(page.contentItem, point.position))
-    }
 
     GridLayout {
         id: grid
         x: 16
-        y: 16
+        y: 64 // Platz für den Menü-Button
         width: page.width - 32
         columns: page.wide ? 2 : 1
         columnSpacing: 16
         rowSpacing: 16
 
         Ui.UiPanel {
-            Layout.fillWidth: true
-            Layout.columnSpan: grid.columns
-            theme: page.theme
-            title: page.design.name
-            subtitle: page.design.tagline
-            glyph: "◉"
-
-            ColumnLayout {
-                width: parent.width
-                spacing: 12
-
-                Text {
-                    Layout.fillWidth: true
-                    text: page.design.lore
-                    wrapMode: Text.Wrap
-                    color: page.theme.textSecondary
-                    font.family: page.theme.fontFamily
-                    font.pixelSize: page.theme.fontSize
-                }
-
-                LayerStack {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 150
-                    theme: page.theme
-                    layers: page.design.layers
-                }
-            }
-        }
-
-        Ui.UiPanel {
+            id: vrilPanel
             Layout.fillWidth: true
             Layout.preferredWidth: 1
             Layout.alignment: Qt.AlignTop
             theme: page.theme
+            backdropSource: page.backdrop
             title: qsTr("Vril-Analysenator")
 
             ColumnLayout {
@@ -93,10 +71,12 @@ Flickable {
                     value: page.percent(page.readings.orgonFlux)
                     level: page.readings.orgonFlux / 100
                 }
-                Reading {
+                VuMeter {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 150
                     theme: page.theme
                     label: qsTr("Vril-Resonanz")
-                    value: page.percent(page.readings.vrilResonance)
+                    valueText: page.percent(page.readings.vrilResonance)
                     level: page.readings.vrilResonance / 100
                 }
                 Reading {
@@ -129,6 +109,7 @@ Flickable {
             Layout.preferredWidth: 1
             Layout.alignment: Qt.AlignTop
             theme: page.theme
+            backdropSource: page.backdrop
             title: qsTr("Raumsonde")
             subtitle: qsTr("laufend gemessen")
 
@@ -136,11 +117,18 @@ Flickable {
                 width: parent.width
                 spacing: 10
 
+                Compass {
+                    Layout.alignment: Qt.AlignHCenter
+                    Layout.preferredWidth: 170
+                    Layout.preferredHeight: 192
+                    theme: page.theme
+                    heading: page.readings.heading
+                }
                 Reading {
                     theme: page.theme
-                    label: qsTr("Mondphase")
-                    value: page.moonName(page.readings.moonPhase) + " · " + page.number(page.readings.moonPhase, 3)
-                    level: page.readings.moonPhase
+                    label: qsTr("Mondphase") + " · " + page.moonName(page.readings.moonPhase)
+                    value: page.number(page.readings.moonPhase, 3)
+                    level: page.illumination(page.readings.moonPhase) / 100
                 }
                 Reading {
                     theme: page.theme

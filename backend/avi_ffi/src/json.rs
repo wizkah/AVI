@@ -39,6 +39,7 @@ pub fn telemetry(t: &Telemetry) -> String {
             "intention": t.measured.intention,
             "skeptic": t.measured.skeptic,
             "wifi": t.measured.wifi,
+            "heading": t.measured.heading,
         },
     })
     .to_string()

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Avi VERSION 0.10.0 LANGUAGES CXX)
+project(Avi VERSION 0.11.0 LANGUAGES CXX)
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Quick Test ShaderTools)
 qt_standard_project_setup(REQUIRES 6.8)
@@ -46,7 +46,7 @@ qt_add_resources(avi_gui avi_qml
     PREFIX /avi
     BASE qml
     FILES qml/Main.qml qml/FigureView.qml qml/DisplayMenu.qml qml/Analysenator.qml
-          qml/LayerStack.qml qml/Reading.qml qml/Sparkline.qml
+          qml/Reading.qml qml/SegmentMeter.qml qml/Sparkline.qml qml/VuMeter.qml qml/Compass.qml
 )
 
 qt_add_executable(avi MACOSX_BUNDLE src/main.cpp)
@@ -68,4 +68,6 @@ foreach(test scene view_model ui)
     target_compile_definitions(tst_${test} PRIVATE AVI_BUILD_QML_DIR="${CMAKE_BINARY_DIR}/qml")
     add_dependencies(tst_${test} krelantis_ui)
     add_test(NAME ${test} COMMAND tst_${test})
+    # Ohne sichtbare Fenster: beim Bauen soll keine App aufblitzen.
+    set_tests_properties(${test} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endforeach()

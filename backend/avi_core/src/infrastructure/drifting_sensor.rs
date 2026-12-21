@@ -1,10 +1,29 @@
 use crate::application::ports::{NoiseSource, Sensor};
-use crate::domain::environment::{advance_moon, wander};
+use crate::domain::environment::{advance_moon, moon_phase_at, steer, tremble, turn, wander};
 use crate::domain::params::Params;
 
-const INTENTION: Quantity = Quantity { calm: 0.72, excited: 0.98, odds_per_second: 0.03, stay_ms: 9_000 };
-const SKEPTIC: Quantity = Quantity { calm: 0.1, excited: 0.95, odds_per_second: 0.025, stay_ms: 8_000 };
-const WIFI: Quantity = Quantity { calm: 0.22, excited: 0.98, odds_per_second: 0.015, stay_ms: 6_000 };
+const INTENTION: Quantity = Quantity {
+    calm: 0.72,
+    excited: 0.98,
+    odds_per_second: 0.03,
+    stay_ms: 9_000,
+};
+const SKEPTIC: Quantity = Quantity {
+    calm: 0.1,
+    excited: 0.95,
+    odds_per_second: 0.025,
+    stay_ms: 8_000,
+};
+const WIFI: Quantity = Quantity {
+    calm: 0.22,
+    excited: 0.98,
+    odds_per_second: 0.015,
+    stay_ms: 6_000,
+};
+
+/// Das Ablesen des Mondes zittert um ±0,002 und der Kompass um ±0,7°; der Mond selbst geht genau.
+const MOON_TREMBLE: f32 = 0.002;
+const HEADING_TREMBLE: f32 = 0.002;
 
 /// Verhalten einer Messgröße: Ruhewert und gelegentliche Ausbrüche.
 #[derive(Clone, Copy)]
@@ -23,7 +42,11 @@ struct Channel {
 
 impl Channel {
     fn new(quantity: Quantity) -> Self {
-        Self { quantity, value: quantity.calm, excited_ms: 0 }
+        Self {
+            quantity,
+            value: quantity.calm,
+            excited_ms: 0,
+        }
     }
 
     fn step(&mut self, dt_ms: u32, noise: &mut dyn NoiseSource) -> f32 {
@@ -33,27 +56,38 @@ impl Channel {
             self.excited_ms = self.quantity.stay_ms;
         }
         let q = self.quantity;
-        let baseline = if self.excited_ms > 0 { q.excited } else { q.calm };
+        let baseline = if self.excited_ms > 0 {
+            q.excited
+        } else {
+            q.calm
+        };
         self.value = wander(self.value, baseline, noise.next_signed(), dt_ms);
         self.value
     }
 }
 
-/// Erfundenes Messgerät: Mond, Intention, Skeptiker und WLAN ändern sich von selbst.
+/// Erfundenes Messgerät: Der Mond folgt dem echten Kalender (`unix_ms` kommt von außen), Kurs,
+/// Intention, Skeptiker und WLAN ändern sich von selbst.
 pub struct DriftingSensor {
     noise: Box<dyn NoiseSource>,
     moon: f32,
+    moon_wobble: f32,
+    heading: f32,
+    turn_rate: f32,
     intention: Channel,
     skeptic: Channel,
     wifi: Channel,
 }
 
 impl DriftingSensor {
-    pub fn new(mut noise: Box<dyn NoiseSource>) -> Self {
-        let moon = (noise.next_signed() + 1.0) / 2.0;
+    pub fn new(mut noise: Box<dyn NoiseSource>, unix_ms: u64) -> Self {
+        let heading = (noise.next_signed() + 1.0) / 2.0;
         Self {
             noise,
-            moon,
+            moon: moon_phase_at(unix_ms),
+            moon_wobble: 0.5,
+            heading,
+            turn_rate: 0.0,
             intention: Channel::new(INTENTION),
             skeptic: Channel::new(SKEPTIC),
             wifi: Channel::new(WIFI),
@@ -64,13 +98,22 @@ impl DriftingSensor {
 impl Sensor for DriftingSensor {
     fn measure(&mut self, dt_ms: u32) -> Params {
         self.moon = advance_moon(self.moon, dt_ms);
+        self.turn_rate = steer(self.turn_rate, self.noise.next_signed(), dt_ms);
+        self.heading = turn(self.heading, self.turn_rate, dt_ms);
+        self.moon_wobble = wander(self.moon_wobble, 0.5, self.noise.next_signed(), dt_ms);
+        let shaky_heading = tremble(
+            self.heading,
+            (self.noise.next_signed() + 1.0) / 2.0,
+            HEADING_TREMBLE,
+        );
         let noise = self.noise.as_mut();
         Params::new(
-            self.moon,
+            tremble(self.moon, self.moon_wobble, MOON_TREMBLE),
             self.intention.step(dt_ms, noise),
             self.skeptic.step(dt_ms, noise),
             self.wifi.step(dt_ms, noise),
         )
+        .with_heading(shaky_heading)
     }
 }
 
@@ -79,8 +122,11 @@ mod tests {
     use super::*;
     use crate::infrastructure::xorshift::XorShift;
 
+    /// 2024-12-15 09:02 UTC, ein Vollmond.
+    const NOW_MS: u64 = 1_734_253_320_000;
+
     fn readings(seed: u64) -> Vec<Params> {
-        let mut sensor = DriftingSensor::new(Box::new(XorShift::new(seed)));
+        let mut sensor = DriftingSensor::new(Box::new(XorShift::new(seed)), NOW_MS);
         (0..6_000).map(|_| sensor.measure(100)).collect()
     }
 
@@ -94,5 +140,27 @@ mod tests {
         let r = readings(5);
         assert!(r.iter().any(|p| p.skeptic > 0.8));
         assert!(r.iter().filter(|p| p.skeptic < 0.3).count() > r.len() / 2);
+    }
+
+    #[test]
+    fn the_moon_follows_the_calendar_but_the_reading_trembles() {
+        let r = readings(2);
+        assert!(r.iter().all(|p| (p.moon_phase - 0.5).abs() < 0.05));
+        let distinct = r
+            .iter()
+            .map(|p| p.moon_phase.to_bits())
+            .collect::<std::collections::HashSet<_>>();
+        assert!(distinct.len() > 20, "reading never wavers");
+    }
+
+    #[test]
+    fn the_compass_keeps_turning() {
+        let r = readings(4);
+        let spread = r
+            .iter()
+            .map(|p| p.heading)
+            .fold((1.0f32, 0.0f32), |(lo, hi), h| (lo.min(h), hi.max(h)));
+        assert!(spread.1 - spread.0 > 0.05, "{spread:?}");
+        assert!(r.iter().all(|p| (0.0..1.0).contains(&p.heading)));
     }
 }

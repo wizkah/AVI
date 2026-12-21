@@ -9,7 +9,7 @@ Item {
 
     required property Ui.Theme theme
     required property var viewModel
-    signal menuRequested(point position)
+    signal tapped(point position)
 
     Ui.UiSignalSurface {
         id: signalSurface
@@ -33,7 +33,7 @@ Item {
             layer.enabled: true
             layer.samples: 4
             layer.smooth: true
-            onTapped: position => view.menuRequested(position)
+            onTapped: position => view.tapped(position)
         }
     }
 }

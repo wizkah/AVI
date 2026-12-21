@@ -3,6 +3,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QDateTime>
 #include <QRandomGenerator>
 
 #include "avi_ffi.h"
@@ -35,7 +36,7 @@ Telemetry toTelemetry(const QJsonObject &o)
             o["schwurbelIndex"].toDouble(),
             o["auraGlow"].toDouble(),
             o["verdict"].toString(),
-            {m["moonPhase"].toDouble(), m["intention"].toDouble(), m["skeptic"].toDouble(), m["wifi"].toDouble()}};
+            {m["moonPhase"].toDouble(), m["intention"].toDouble(), m["skeptic"].toDouble(), m["wifi"].toDouble(), m["heading"].toDouble()}};
 }
 
 class RustSimulation : public Simulation {
@@ -67,7 +68,8 @@ QList<Design> RustGateway::designs() const
 std::unique_ptr<Simulation> RustGateway::start(const QString &designId)
 {
     const quint64 seed = QRandomGenerator::global()->bounded(1, 1 << 30);
-    AviSimulation *handle = avi_simulation_start(designId.toUtf8().constData(), seed);
+    AviSimulation *handle = avi_simulation_start(designId.toUtf8().constData(), seed,
+                                             quint64(QDateTime::currentMSecsSinceEpoch()));
     if (!handle)
         return nullptr;
     return std::make_unique<RustSimulation>(handle);

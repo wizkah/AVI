@@ -2,6 +2,18 @@
 
 Format: neueste Einträge oben, Gruppen *Hinzugefügt / Geändert / Behoben*.
 
+## [0.11.0] – 2026-12-20
+### Geändert
+- **Menü-Button** (ADR 0015): bei den Figuren erscheint er nach einem Klick irgendwohin und verschwindet bei einem Klick daneben; beim Analysenator ist er immer da.
+- Vril-Resonanz als **VU-Meter**; die Mondphase ist **echt** (Kalender, Anzeige zittert leicht).
+- Alle passenden krelantis::ui-Effekte aktiv (Glas, Dispersion, Parallaxe, Abtastlinie, Tiefe, Material).
+### Hinzugefügt
+- **Kompass** auf wahren Norden mit wandernder Gerätelage.
+### Entfernt
+- Das Panel mit der Schichtenzeichnung.
+### Behoben
+- Die Tests laufen ohne sichtbare Fenster (`QT_QPA_PLATFORM=offscreen`); beim Bauen startet die App nicht mehr.
+
 ## [0.10.0] – 2026-12-20
 ### Geändert
 - GUI neu in Qt Quick mit **krelantis::ui**; das Flutter-Frontend entfällt (ADR 0013).

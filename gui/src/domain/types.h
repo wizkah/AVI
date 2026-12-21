@@ -26,6 +26,8 @@ struct Measurement {
     double intention = 0;
     double skeptic = 0;
     double wifi = 0;
+    /// Kurs des Geräts als Kreisbruchteil: 0 = Nord, 0.25 = Ost.
+    double heading = 0;
 };
 
 struct Telemetry {

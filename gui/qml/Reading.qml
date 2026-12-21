@@ -23,10 +23,11 @@ ColumnLayout {
         arrangement: Ui.UiKeyValue.Inline
     }
 
-    Ui.UiProgressBar {
+    SegmentMeter {
         Layout.fillWidth: true
+        Layout.preferredHeight: 10
         theme: reading.theme
-        value: reading.level
+        value: Math.max(0, Math.min(reading.level, 1))
         Accessible.name: reading.label
     }
 }

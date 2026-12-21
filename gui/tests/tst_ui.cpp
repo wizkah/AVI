@@ -27,6 +27,12 @@ class TestUi : public QObject {
         return result;
     }
 
+    static void clickCentre(QQuickWindow *window, QQuickItem *item)
+    {
+        QTest::mouseClick(window, Qt::LeftButton, {},
+                          item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
+    }
+
     static void shot(QQuickWindow *window, const QString &name)
     {
         const QString dir = qEnvironmentVariable("AVI_SHOTS");
@@ -80,9 +86,22 @@ private slots:
         QCOMPARE(taps.size(), 0); // Ziehen ist kein Antippen
         QTest::qWait(6000);       // Schwung auslaufen lassen
 
-        QTest::mouseClick(window, Qt::LeftButton, {}, QPoint(200, 200));
+        // Der Menü-Button erscheint nach einem Klick irgendwohin und geht beim nächsten Klick daneben wieder weg.
+        auto *button = window->findChild<QQuickItem *>("menuButton");
         auto *menu = window->findChild<QObject *>("displayMenu");
+        QVERIFY(button && menu);
+        QVERIFY(!button->isVisible());
+        const QPoint away(window->width() * 3 / 4, window->height() * 3 / 4);
+        QTest::mouseClick(window, Qt::LeftButton, {}, away);
+        QTRY_VERIFY(button->isVisible());
+        shot(window, "menuknopf");
+        QTest::mouseClick(window, Qt::LeftButton, {}, away);
+        QTRY_VERIFY(!button->isVisible());
+        QTest::mouseClick(window, Qt::LeftButton, {}, away);
+        QTRY_VERIFY(button->isVisible());
+        clickCentre(window, button);
         QTRY_VERIFY(menu->property("visible").toBool());
+        QVERIFY(!button->isVisible());
         shot(window, "menu");
         // Letzter Eintrag: "Klare Sicht" abschalten, per Zeiger wie der Nutzer.
         QQuickItem *entry = nullptr;
@@ -100,7 +119,8 @@ private slots:
         for (QQuickItem *item : descendants(window->contentItem()))
             QVERIFY2(!QByteArray(item->metaObject()->className()).contains("Slider"), "kein Slider erlaubt");
         shot(window, "analysenator");
-        QTest::mouseClick(window, Qt::LeftButton, {}, QPoint(window->width() - 40, window->height() - 20));
+        QVERIFY(button->isVisible()); // beim Analysenator immer da
+        clickCentre(window, button);
         QTRY_VERIFY(menu->property("visible").toBool());
         QMetaObject::invokeMethod(menu, "close");
         window->resize(520, 900);

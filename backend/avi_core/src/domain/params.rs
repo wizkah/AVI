@@ -9,6 +9,8 @@ pub struct Params {
     pub skeptic: f32,
     /// WLAN-Dichte im Raum (noch größerer Störfaktor).
     pub wifi: f32,
+    /// Kurs des Geräts, Bruchteil des Kreises: 0 = Nord, 0.25 = Ost.
+    pub heading: f32,
 }
 
 impl Params {
@@ -18,7 +20,17 @@ impl Params {
             intention: unit(intention),
             skeptic: unit(skeptic),
             wifi: unit(wifi),
+            heading: 0.0,
         }
+    }
+
+    pub fn with_heading(self, heading: f32) -> Self {
+        let heading = if heading.is_finite() {
+            heading.rem_euclid(1.0)
+        } else {
+            0.0
+        };
+        Self { heading, ..self }
     }
 }
 

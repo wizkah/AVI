@@ -17,6 +17,27 @@ Window {
     title: "Acroamatic Vril Impostator"
     color: clear ? "#eef1f4" : theme.background
 
+    // Bei den Figuren erscheint der Menü-Button nach einem Klick irgendwohin, ein weiterer Klick daneben versteckt ihn.
+    property bool menuButtonShown: false
+    readonly property bool menuButtonVisible: !viewModel.figure || menuButtonShown
+
+    function openMenu(): void {
+        menuButtonShown = false
+        menu.popup(menuButton.x, menuButton.y + menuButton.height + 4)
+    }
+
+    Connections {
+        target: window.viewModel
+        function onDisplayChanged() { window.menuButtonShown = false }
+    }
+
+    Component.onCompleted: {
+        // Violett kann mehr als die Voreinstellung: Tiefenstaffelung und Material dazuschalten.
+        for (const effect of ["streak", "flicker", "idleInterference", "alertInterference", "pulse", "lock",
+                              "depth", "material", "edgeRefraction", "grain", "measure", "focusSweep"])
+            theme.effects.setCharacterEffectEnabled(theme.family, effect, true)
+    }
+
     Ui.Theme {
         id: theme
         family: "violet"
@@ -28,30 +49,62 @@ Window {
             gridMode: Ui.EffectSettings.GridGpu
             ambientEnabled: true
             ambientDynamic: true
+            glowEnabled: true
+            refractionEnabled: true
+            scanlinesEnabled: true
+            rollingBandEnabled: true
+            transparencyEnabled: true
+            dispersionEnabled: true
+            parallaxEnabled: true
             bloomEnabled: true
+            bloomStreakEnabled: true
             bloomIntensity: 0.9
             bloomRadius: 14
             bloomResolution: 0.5
             crtEnabled: true
             panelCrtEnabled: true
             interferenceMode: Ui.EffectSettings.InterferenceIndependent
+            eventEffectsEnabled: true
+            interferenceEnabled: true
+            interferenceAmount: 0.8
+            scanSweepEnabled: true
             continuousEffectsEnabled: true
+            continuousScanSweepEnabled: true
             continuousInterferenceEnabled: false
             continuousNoiseEnabled: true
             continuousNoiseAmount: 0.035
         }
     }
 
-    Ui.UiSceneEffects {
+    // Alles, was hinter den Panels liegt; dient zugleich als Glas-Hintergrund.
+    Item {
+        id: backdrop
         anchors.fill: parent
-        visible: !window.clear
-        theme: theme
+
+        Ui.UiSceneEffects {
+            anchors.fill: parent
+            visible: !window.clear
+            theme: theme
+        }
+
+        Ui.UiGrid {
+            anchors.fill: parent
+            visible: !window.viewModel.figure
+            theme: theme
+        }
     }
 
-    Ui.UiGrid {
-        anchors.fill: parent
-        visible: !window.viewModel.figure
-        theme: theme
+    HoverHandler {
+        parent: window.contentItem
+        onPointChanged: {
+            if (hovered)
+                theme.effects.parallaxInput = Qt.point(2 * point.position.x / window.width - 1,
+                                                       2 * point.position.y / window.height - 1)
+        }
+        onHoveredChanged: {
+            if (!hovered)
+                theme.effects.parallaxInput = Qt.point(0, 0)
+        }
     }
 
     Loader {
@@ -64,7 +117,8 @@ Window {
         FigureView {
             theme: theme
             viewModel: window.viewModel
-            onMenuRequested: position => menu.popup(position.x, position.y)
+            // Ein Klick irgendwohin zeigt den Button, ein Klick daneben versteckt ihn wieder.
+            onTapped: window.menuButtonShown = !window.menuButtonShown
         }
     }
 
@@ -73,8 +127,21 @@ Window {
         Analysenator {
             theme: theme
             viewModel: window.viewModel
-            onMenuRequested: position => menu.popup(position.x, position.y)
+            backdrop: backdrop
         }
+    }
+
+    Ui.UiButton {
+        id: menuButton
+        objectName: "menuButton"
+        x: 12
+        y: 12
+        z: 10
+        theme: theme
+        text: qsTr("Menü")
+        visible: window.menuButtonVisible
+        onClicked: window.openMenu()
+        Accessible.name: qsTr("Darstellung wählen")
     }
 
     DisplayMenu {
@@ -92,6 +159,6 @@ Window {
 
     Shortcut {
         sequence: "Space"
-        onActivated: menu.popup(window.width / 2, window.height / 2)
+        onActivated: window.openMenu()
     }
 }

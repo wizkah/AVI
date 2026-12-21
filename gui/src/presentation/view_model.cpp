@@ -39,7 +39,8 @@ QVariantMap ViewModel::readings() const
             {"schwurbelIndex", t.schwurbelIndex}, {"auraGlow", t.auraGlow},
             {"verdict", t.verdict},               {"moonPhase", t.measured.moonPhase},
             {"intention", t.measured.intention},  {"skeptic", t.measured.skeptic},
-            {"wifi", t.measured.wifi}};
+            {"wifi", t.measured.wifi},
+            {"heading", t.measured.heading}};
 }
 
 void ViewModel::setClearView(bool clear)
