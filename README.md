@@ -7,7 +7,7 @@ Ein Esoterik-Brett-Simulator, der sich nicht ernst nimmt. Das ist **Satire**: Or
 
 **Im Browser ausprobieren:** <https://wizkah.github.io/AVI/>
 
-<p align="center"><img src="docs/qr-pwa.svg" alt="QR-Code zur Web-App: https://wizkah.github.io/AVI/" width="220"></p>
+<p align="center"><img src="docs/qr-pwa.png" alt="QR-Code zur Web-App: https://wizkah.github.io/AVI/" width="441"></p>
 
 Die Web-App lässt sich installieren und startet dann auch ohne Netz. Kompass und Standort nutzt sie nur mit Freigabe; beide bleiben auf dem Gerät. Ausgeliefert wird die Seite von GitHub Pages, GitHub sieht dabei wie jeder Hoster die IP-Adresse.
 
