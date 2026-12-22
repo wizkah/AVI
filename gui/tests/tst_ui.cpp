@@ -62,6 +62,7 @@ private slots:
     void initTestCase()
     {
         Q_INIT_RESOURCE(avi_qml);
+        Q_INIT_RESOURCE(avi_icons);
         SceneItem::registerType();
     }
 
@@ -75,7 +76,7 @@ private slots:
                 m_warnings << e.toString();
         });
         engine.addImportPath(QStringLiteral(AVI_BUILD_QML_DIR));
-        engine.setInitialProperties({{"viewModel", QVariant::fromValue(&vm)}});
+        engine.setInitialProperties({{"viewModel", QVariant::fromValue(&vm)}, {"splashDuration", 0}});
         engine.load(QUrl("qrc:/avi/Main.qml"));
         QVERIFY(!engine.rootObjects().isEmpty());
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
@@ -119,14 +120,14 @@ private slots:
         QTRY_VERIFY(menu->property("visible").toBool());
         QVERIFY(button->isVisible()); // der Button bleibt beim offenen Menü stehen
         shot(window, "menu");
-        // Drittletzter Eintrag (vor Trenner und FAQ): "Klare Sicht" abschalten, per Zeiger wie der Nutzer.
-        QQuickItem *entry = nullptr;
-        const int count = menu->property("count").toInt();
-        QVERIFY(QMetaObject::invokeMethod(menu, "itemAt", Q_RETURN_ARG(QQuickItem *, entry), Q_ARG(int, count - 3)));
-        QTest::mouseClick(window, Qt::LeftButton, {},
-                          entry->mapToScene(QPointF(entry->width() / 2, entry->height() / 2)).toPoint());
-        QTRY_VERIFY(!vm.clearView());
+        QMetaObject::invokeMethod(menu, "close");
         QTRY_VERIFY(!menu->property("visible").toBool());
+        // "Klare Sicht" hat einen eigenen Button oben rechts: per Zeiger abschalten wie der Nutzer.
+        auto *clear = window->findChild<QQuickItem *>("clearButton");
+        QVERIFY(clear && clear->isVisible());
+        QVERIFY(clear->x() + clear->width() > window->width() - 20);
+        clickCentre(window, clear);
+        QTRY_VERIFY(!vm.clearView());
 
         // Doppelklick: die Figur dreht zurück, der Button bleibt wie er war.
         const bool shown = button->isVisible();
@@ -163,6 +164,7 @@ private slots:
         vm.tick();
         shot(window, "analysenator");
         QVERIFY(button->isVisible()); // beim Analysenator immer da
+        QVERIFY(!clear->isVisible());
         clickCentre(window, button);
         QTRY_VERIFY(menu->property("visible").toBool());
         QMetaObject::invokeMethod(menu, "close");
@@ -188,6 +190,57 @@ private slots:
         QVERIFY2(m_warnings.isEmpty(), qPrintable(m_warnings.join('\n')));
     }
 
+    void greetsWithTheTurningStarAndThenLetsGo()
+    {
+        ViewModel vm(m_gateway);
+        QQmlApplicationEngine engine;
+        engine.addImportPath(QStringLiteral(AVI_BUILD_QML_DIR));
+        engine.setInitialProperties({{"viewModel", QVariant::fromValue(&vm)}, {"splashDuration", 4000}});
+        engine.load(QUrl("qrc:/avi/Main.qml"));
+        QVERIFY(!engine.rootObjects().isEmpty());
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+
+        auto *splash = window->findChild<QQuickItem *>("splash");
+        auto *star = window->findChild<QQuickItem *>("splashStar");
+        QVERIFY(splash && star);
+        QVERIFY(splash->isVisible());
+        QTRY_VERIFY(star->rotation() > 0);
+        QVERIFY(splash->isVisible());
+        shot(window, "splash");
+        QTRY_VERIFY_WITH_TIMEOUT(!splash->isVisible(), 8000);
+    }
+
+    void showsTheDemoNoticeOnlyWhenAsked()
+    {
+        ViewModel vm(m_gateway);
+        QQmlApplicationEngine engine;
+        engine.addImportPath(QStringLiteral(AVI_BUILD_QML_DIR));
+        engine.setInitialProperties(
+            {{"viewModel", QVariant::fromValue(&vm)}, {"splashDuration", 0}, {"demoNotice", true}});
+        engine.load(QUrl("qrc:/avi/Main.qml"));
+        QVERIFY(!engine.rootObjects().isEmpty());
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        auto *menu = window->findChild<QObject *>("displayMenu");
+        QVERIFY(menu);
+        // Darstellungen, Trenner, Hinweis, FAQ.
+        QCOMPARE(menu->property("count").toInt(), vm.displays().size() + 3);
+
+        window->setProperty("menuButtonShown", true);
+        clickCentre(window, window->findChild<QQuickItem *>("menuButton"));
+        QTRY_VERIFY(menu->property("opened").toBool());
+        QQuickItem *entry = nullptr;
+        QVERIFY(QMetaObject::invokeMethod(menu, "itemAt", Q_RETURN_ARG(QQuickItem *, entry),
+                                          Q_ARG(int, menu->property("count").toInt() - 2)));
+        QCOMPARE(entry->property("text").toString(), "Hinweis");
+        QTest::qWait(300); // die Menüliste ordnet ihre Einträge erst mit dem nächsten Bild
+        clickCentre(window, entry);
+        QTRY_VERIFY(window->findChild<QQuickItem *>("notice"));
+        QTRY_VERIFY(!menu->property("visible").toBool());
+        shot(window, "hinweis");
+    }
+
     void offersTheServerAsSecondToLastEntry()
     {
         ViewModel vm(m_gateway);
@@ -201,15 +254,15 @@ private slots:
         });
         engine.addImportPath(QStringLiteral(AVI_BUILD_QML_DIR));
         engine.setInitialProperties({{"viewModel", QVariant::fromValue(&vm)},
-                                     {"serverViewModel", QVariant::fromValue(&serverVm)}});
+                                     {"serverViewModel", QVariant::fromValue(&serverVm)}, {"splashDuration", 0}});
         engine.load(QUrl("qrc:/avi/Main.qml"));
         QVERIFY(!engine.rootObjects().isEmpty());
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
         QVERIFY(QTest::qWaitForWindowExposed(window));
         auto *menu = window->findChild<QObject *>("displayMenu");
         QVERIFY(menu);
-        // Darstellungen, Trenner, Klare Sicht, Trenner, Server, FAQ.
-        QCOMPARE(menu->property("count").toInt(), vm.displays().size() + 5);
+        // Darstellungen, Trenner, Server, FAQ.
+        QCOMPARE(menu->property("count").toInt(), vm.displays().size() + 3);
 
         window->setProperty("menuButtonShown", true);
         auto *button = window->findChild<QQuickItem *>("menuButton");

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import krelantis.ui 1.0 as Ui
+import "FaqEntries.js" as NoticeTexts
 
 Window {
     id: window
@@ -8,6 +9,10 @@ Window {
     required property var viewModel
     // Nur auf dem Desktop gesetzt; im Browser gibt es keinen Server.
     property var serverViewModel: null
+    // Nur auf GitHub Pages: ein Menüpunkt erklärt, dass dies eine Demo ist.
+    property bool demoNotice: false
+    // Dauer der Begrüßung in Millisekunden; 0 lässt sie weg.
+    property int splashDuration: 2200
     // "faq" oder "server" liegt über der gewählten Darstellung; der ViewModel-Zustand bleibt darunter erhalten.
     property string page: ""
     readonly property bool faqShown: page === "faq"
@@ -115,6 +120,7 @@ Window {
         anchors.fill: parent
         sourceComponent: window.page === "faq" ? faq
                          : window.page === "server" ? server
+                         : window.page === "notice" ? notice
                          : window.viewModel.figure ? figure : analysenator
     }
 
@@ -124,6 +130,16 @@ Window {
             objectName: "faq"
             theme: theme
             backdrop: backdrop
+        }
+    }
+
+    Component {
+        id: notice
+        Faq {
+            objectName: "notice"
+            theme: theme
+            backdrop: backdrop
+            entries: NoticeTexts.notice
         }
     }
 
@@ -174,6 +190,35 @@ Window {
         Accessible.name: qsTr("Darstellung wählen")
     }
 
+    // Im Browser begrüßt schon die Ladeseite mit dem Stern.
+    Loader {
+        anchors.fill: parent
+        z: 20
+        active: window.splashDuration > 0 && Qt.platform.os !== "wasm"
+        sourceComponent: Splash {
+            objectName: "splash"
+            theme: theme
+            duration: window.splashDuration
+        }
+    }
+
+    // Klare Sicht oben rechts; erscheint bei den Figuren zusammen mit dem Menü-Button.
+    Ui.UiButton {
+        objectName: "clearButton"
+        anchors.right: parent.right
+        anchors.margins: 12
+        y: 12
+        z: 10
+        theme: theme
+        text: qsTr("Klare Sicht")
+        primary: window.viewModel.clearView
+        visible: window.figureShown && window.menuButtonShown
+        onClicked: window.viewModel.clearView = !window.viewModel.clearView
+        Accessible.name: text
+        Accessible.checkable: true
+        Accessible.checked: window.viewModel.clearView
+    }
+
     DisplayMenu {
         id: menu
         objectName: "displayMenu"
@@ -182,6 +227,7 @@ Window {
         viewModel: window.viewModel
         page: window.page
         serverAvailable: window.serverViewModel !== null
+        noticeAvailable: window.demoNotice
         onPageRequested: page => window.page = page
         onDisplayChosen: window.page = ""
     }

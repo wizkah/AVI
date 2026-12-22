@@ -7,6 +7,7 @@
 #ifdef __EMSCRIPTEN__
 #include <QQmlExtensionPlugin>
 #include <QQuickWindow>
+#include "data/page_tint.h"
 #endif
 
 #include "data/rust_gateway.h"
@@ -33,6 +34,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationDomain(QStringLiteral("krelantis.de"));
     QCoreApplication::setApplicationName(QStringLiteral("Acroamatic Vril Impostator"));
     Q_INIT_RESOURCE(avi_qml);
+    Q_INIT_RESOURCE(avi_icons);
     avi::SceneItem::registerType();
 
     avi::SystemSensors sensors;
@@ -59,6 +61,10 @@ int main(int argc, char *argv[])
     properties.insert("serverViewModel", QVariant::fromValue(&serverViewModel));
 #endif
 
+#ifdef __EMSCRIPTEN__
+    properties.insert("demoNotice", avi::servedByGitHubPages());
+#endif
+
     QQmlApplicationEngine engine;
     // krelantis::ui liegt im App-Bundle unter Resources/qml, im Windows-Paket unter qml neben dem Programm, sonst im Build-Verzeichnis.
     QString imports = QStringLiteral(AVI_BUILD_QML_DIR);
@@ -73,8 +79,11 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
 #ifdef __EMSCRIPTEN__
     // Die Seite ist das Fenster: ohne Rahmen über die ganze Fläche.
-    if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first()))
+    if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first())) {
+        QObject::connect(window, &QQuickWindow::colorChanged, &app, &avi::tintPage);
+        avi::tintPage(window->color());
         window->showFullScreen();
+    }
 #endif
     return app.exec();
 }

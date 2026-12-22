@@ -62,3 +62,13 @@ const entries = [
           { text: "Fremdkomponenten", url: "https://github.com/wizkah/AVI/blob/main/THIRD-PARTY-NOTICES.md" }
       ] }
 ]
+
+// Nur auf GitHub Pages (Menüpunkt "Hinweis").
+const notice = [
+    { q: "Dies ist eine Demo",
+      a: "Diese Seite zeigt, was der Code im Repository kann. Sie ist Satire: Orgon, Vril und alle Messwerte sind frei erfunden. Ohne jede Gewähr.",
+      links: [
+          { text: "Quellcode auf GitHub", url: "https://github.com/wizkah/AVI" },
+          { text: "Lizenz", url: "https://github.com/wizkah/AVI/blob/main/LICENSE" }
+      ] }
+]

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Avi VERSION 0.18.0 LANGUAGES CXX)
+project(Avi VERSION 0.19.0 LANGUAGES CXX)
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Quick ShaderTools)
 if(NOT EMSCRIPTEN)
@@ -70,8 +70,13 @@ qt_add_resources(avi_gui avi_qml
     PREFIX /avi
     BASE qml
     FILES qml/Main.qml qml/FigureView.qml qml/DisplayMenu.qml qml/Analysenator.qml
-          qml/Faq.qml qml/FaqEntries.js qml/ServerPage.qml qml/QrCode.qml
+          qml/Faq.qml qml/FaqEntries.js qml/ServerPage.qml qml/QrCode.qml qml/Splash.qml
 )
+
+# Die Ränder der Webseite gibt es nur im Browser.
+if(EMSCRIPTEN)
+    target_sources(avi_gui PRIVATE src/data/page_tint.cpp)
+endif()
 
 # Der Server für die PWA: im Browser selbst gibt es ihn nicht.
 if(NOT EMSCRIPTEN)
@@ -84,9 +89,19 @@ set_target_properties(avi PROPERTIES
     MACOSX_BUNDLE_GUI_IDENTIFIER de.krelantis.avi
     MACOSX_BUNDLE_BUNDLE_NAME "Acroamatic Vril Impostator"
     MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+    MACOSX_BUNDLE_ICON_FILE app.icns
     INSTALL_RPATH_USE_LINK_PATH TRUE)
 target_link_libraries(avi PRIVATE avi_gui)
 set_target_properties(avi PROPERTIES WIN32_EXECUTABLE TRUE)
+# Programm-Icon: Windows liest es aus den Ressourcen der exe, macOS aus dem Bundle.
+if(WIN32)
+    target_sources(avi PRIVATE icons/app.rc)
+elseif(APPLE)
+    target_sources(avi PRIVATE icons/app.icns)
+    set_source_files_properties(icons/app.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+endif()
+# Der Stern des Splashscreens.
+qt_add_resources(avi_gui avi_icons PREFIX /avi BASE icons FILES icons/star.png)
 target_compile_definitions(avi PRIVATE AVI_BUILD_QML_DIR="${CMAKE_BINARY_DIR}/qml"
     AVI_BUILD_WEB_DIR="${CMAKE_CURRENT_SOURCE_DIR}/dist-web")
 add_dependencies(avi krelantis_ui)

@@ -9,19 +9,22 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0d0817">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0817; color: #cbb8f0;
                font-family: system-ui, sans-serif; overscroll-behavior: none; }
   #screen { position: fixed; inset: env(safe-area-inset-top) env(safe-area-inset-right)
             env(safe-area-inset-bottom) env(safe-area-inset-left); touch-action: none; }
   #status[hidden] { display: none; }
-  #status { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 1em; }
+  #status { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.5em;
+            text-align: center; padding: 1em; }
+  #star { width: 40vmin; height: 40vmin; animation: spin 4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
 <div id="screen"></div>
-<div id="status">Das Orgon wird geladen …</div>
+<div id="status"><img id="star" src="icon-512.png" alt=""><div id="message">Das Orgon wird geladen …</div></div>
 <script src="sensors.js"></script>
 <script src="qtloader.js"></script>
 <script src="avi.js"></script>
@@ -29,8 +32,18 @@
   if ("serviceWorker" in navigator)
     navigator.serviceWorker.register("sw.js");
 
+  // Die Ränder außerhalb der sicheren Fläche (Dynamic Island) zeigen die Seite: sie folgt der App (data/page_tint.cpp).
+  globalThis.aviTint = (red, green, blue) => {
+    const color = `rgb(${red}, ${green}, ${blue})`;
+    document.documentElement.style.background = document.body.style.background = color;
+    document.querySelector('meta[name="theme-color"]').content = color;
+  };
+
   const status = document.getElementById("status");
-  const fail = text => { status.hidden = false; status.textContent = "Das Orgon ist entwichen: " + text; };
+  const fail = text => {
+    status.hidden = false;
+    document.getElementById("message").textContent = "Das Orgon ist entwichen: " + text;
+  };
   qtLoad({
     qt: {
       containerElements: [document.getElementById("screen")],

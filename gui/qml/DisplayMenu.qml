@@ -8,6 +8,7 @@ Ui.UiMenu {
     required property var viewModel
     property string page: ""
     property bool serverAvailable: false
+    property bool noticeAvailable: false
     signal pageRequested(string page)
     signal displayChosen
     title: qsTr("Darstellung")
@@ -35,20 +36,6 @@ Ui.UiMenu {
     Ui.UiMenuSeparator { theme: menu.theme }
 
     Ui.UiMenuItem {
-        theme: menu.theme
-        text: qsTr("Klare Sicht (K)")
-        enabled: menu.viewModel.figure && menu.page === ""
-        checkable: true
-        checked: menu.viewModel.clearView
-        onTriggered: {
-            menu.viewModel.clearView = checked
-            checked = Qt.binding(() => menu.viewModel.clearView)
-        }
-    }
-
-    Ui.UiMenuSeparator { theme: menu.theme }
-
-    Ui.UiMenuItem {
         id: serverEntry
         theme: menu.theme
         text: qsTr("Server")
@@ -57,6 +44,18 @@ Ui.UiMenu {
         onTriggered: {
             checked = Qt.binding(() => menu.page === "server")
             menu.pageRequested("server")
+        }
+    }
+
+    Ui.UiMenuItem {
+        id: noticeEntry
+        theme: menu.theme
+        text: qsTr("Hinweis")
+        checkable: true
+        checked: menu.page === "notice"
+        onTriggered: {
+            checked = Qt.binding(() => menu.page === "notice")
+            menu.pageRequested("notice")
         }
     }
 
@@ -75,5 +74,7 @@ Ui.UiMenu {
     Component.onCompleted: {
         if (!serverAvailable)
             removeItem(serverEntry)
+        if (!noticeAvailable)
+            removeItem(noticeEntry)
     }
 }
