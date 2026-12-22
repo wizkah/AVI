@@ -2,6 +2,12 @@
 
 Format: neueste Einträge oben, Gruppen *Hinzugefügt / Geändert / Behoben*.
 
+## [Unveröffentlicht]
+
+### Geändert
+
+- Mehr Pointen in der FAQ und klarere Verwendung von „SIE“.
+
 ## [0.19.0] – 2026-12-22
 ### Hinzugefügt
 - **Splashscreen** mit dem drehenden Stern, auf dem Desktop und beim Laden der Web-App.
