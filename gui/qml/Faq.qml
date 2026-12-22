@@ -56,6 +56,18 @@ Flickable {
                         font.family: page.theme.fontFamily
                         font.pixelSize: page.theme.fontSize
                     }
+                    Text {
+                        Layout.fillWidth: true
+                        visible: text !== ""
+                        text: (entry.modelData.links ?? []).map(l => `<a href="${l.url}">${l.text}</a>`).join(" · ")
+                        textFormat: Text.StyledText
+                        wrapMode: Text.Wrap
+                        color: page.theme.text
+                        linkColor: page.theme.accent
+                        font.family: page.theme.fontFamily
+                        font.pixelSize: page.theme.fontSize
+                        onLinkActivated: link => Qt.openUrlExternally(link)
+                    }
                 }
             }
         }

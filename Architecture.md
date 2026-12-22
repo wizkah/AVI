@@ -61,4 +61,4 @@ erzeugt daraus Pseudo-Messwerte (Orgon-Fluss, Vril-Resonanz, Schwurbel-Index).
 Neue Bauweisen = neuer Eintrag im Katalog.
 
 ## Zielplattformen
-macOS, Windows und Web als PWA (ADR 0019). Android ist offen.
+macOS, Windows und Web als PWA (ADR 0019), veröffentlicht auf GitHub Pages (ADR 0021). Android ist offen.

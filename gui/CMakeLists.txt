@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Avi VERSION 0.17.0 LANGUAGES CXX)
+project(Avi VERSION 0.18.0 LANGUAGES CXX)
 
 find_package(Qt6 6.8 REQUIRED COMPONENTS Quick ShaderTools)
 if(NOT EMSCRIPTEN)
@@ -10,7 +10,12 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # krelantis::ui: lokaler Checkout, sonst der festgelegte Stand von GitHub.
-set(KRELANTIS_UI_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../krelantis-workspace/krelantis.ui"
+# Neben dem Repo oder neben seinem Arbeitsordner.
+set(KRELANTIS_UI_NEIGHBOUR "${CMAKE_CURRENT_SOURCE_DIR}/../../krelantis-workspace/krelantis.ui")
+if(NOT EXISTS "${KRELANTIS_UI_NEIGHBOUR}/CMakeLists.txt")
+    set(KRELANTIS_UI_NEIGHBOUR "${CMAKE_CURRENT_SOURCE_DIR}/../../../krelantis-workspace/krelantis.ui")
+endif()
+set(KRELANTIS_UI_SOURCE_DIR "${KRELANTIS_UI_NEIGHBOUR}"
     CACHE PATH "Checkout von krelantis::ui")
 set(KRELANTIS_UI_BUILD_GALLERY OFF CACHE BOOL "" FORCE)
 include(FetchContent)

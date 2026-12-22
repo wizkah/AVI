@@ -1,6 +1,7 @@
 [package]
 name = "avi_server"
 version = "0.1.0"
+license = "GPL-3.0-or-later"
 edition = "2021"
 description = "HTTPS-Server der Desktop-App: liefert die PWA ins lokale Netz"
 

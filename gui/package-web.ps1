@@ -31,6 +31,7 @@ Invoke-Step { cmake --build $build --target avi }
 New-Item -ItemType Directory -Force $dist | Out-Null
 Get-ChildItem $dist | Remove-Item -Recurse -Force
 Copy-Item (Join-Path $gui 'web\*') $dist
+foreach ($file in 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-LICENSES.md') { Copy-Item (Join-Path $gui "..\$file") $dist }
 foreach ($file in 'avi.js', 'avi.wasm', 'qtloader.js') { Copy-Item (Join-Path $build $file) $dist }
 
 # Neuer Inhalt, neuer Cache: die Version ist die Prüfsumme aller ausgelieferten Dateien.

@@ -1,6 +1,7 @@
 [package]
 name = "avi_ffi"
 version = "0.1.0"
+license = "GPL-3.0-or-later"
 edition = "2021"
 description = "C-Schnittstelle des AVI-Kerns für die Qt-GUI (nur Mapping)"
 

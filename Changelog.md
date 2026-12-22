@@ -2,6 +2,11 @@
 
 Format: neueste Einträge oben, Gruppen *Hinzugefügt / Geändert / Behoben*.
 
+## [0.18.0] – 2026-12-22
+### Hinzugefügt
+- Freie Software unter **GPL-3.0-or-later**, mit Lizenzhinweisen in jeder Auslieferung und in der FAQ (ADR 0021).
+- README, Beitrags- und Sicherheitsregeln; CI und Veröffentlichung der PWA auf GitHub Pages.
+
 ## [0.17.0] – 2026-12-22
 ### Hinzugefügt
 - Menüpunkt **Server** (nur Desktop): liefert die PWA per HTTPS ins lokale Netz, mit QR-Codes für Zertifikat und Anwendung (ADR 0020).

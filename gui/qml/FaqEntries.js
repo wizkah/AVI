@@ -51,5 +51,14 @@ const entries = [
     { q: "Ist diese FAQ von IHNEN zensiert?",
       a: "Nein. In ▮▮▮▮▮▮ Weise. SIE haben lediglich ▮▮▮ kleine Stellen ▮▮▮▮▮▮▮▮▮ verbessert." },
     { q: "Was passiert, wenn ich zu viele Fragen stelle?",
-      a: "Nichts. Solange es die falschen sind, brauchen SIE keine Angst vor den Antworten zu haben. Diese hier war übrigens eine davon." }
+      a: "Nichts. Solange es die falschen sind, brauchen SIE keine Angst vor den Antworten zu haben. Diese hier war übrigens eine davon." },
+    { q: "Wohin gehen mein Kompass und mein Standort?",
+      a: "Nirgendwohin. Beides bleibt auf dem Gerät, da können SIE lange warten. Wer die App aus dem Netz lädt, verrät dem Server allerdings wie überall seine IP-Adresse." },
+    { q: "Darf man den Acroamatic Vril Impostator nachbauen?",
+      a: "Ja, auch wenn SIE toben: freie Software unter der GNU GPL, Version 3 oder neuer, ohne jede Gewähr. Sie baut auf Qt und krelantis::ui auf.",
+      links: [
+          { text: "Quellcode", url: "https://github.com/wizkah/AVI" },
+          { text: "Lizenz", url: "https://github.com/wizkah/AVI/blob/main/LICENSE" },
+          { text: "Fremdkomponenten", url: "https://github.com/wizkah/AVI/blob/main/THIRD-PARTY-NOTICES.md" }
+      ] }
 ]

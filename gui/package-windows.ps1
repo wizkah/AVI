@@ -20,6 +20,7 @@ Invoke-Step { ctest --test-dir $build --output-on-failure }
 if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
 Invoke-Step { cmake --install $build --component qml-module --prefix $dist }
 Copy-Item (Join-Path $build 'Acroamatic Vril Impostator.exe') $dist
+foreach ($file in 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-LICENSES.md') { Copy-Item (Join-Path $gui "..\$file") $dist }
 
 # Die Web-App für den eingebauten Server; vorher mit package-web.ps1 bauen.
 $web = Join-Path $gui 'dist-web'
