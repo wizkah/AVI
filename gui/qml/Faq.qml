@@ -11,6 +11,7 @@ Flickable {
     required property Ui.Theme theme
     // Hintergrund für das Glas der Panels; liegt hinter ihnen im selben Fenster.
     property Item backdrop: null
+    property var entries: Data.entries
 
     contentWidth: width
     contentHeight: list.y + list.implicitHeight + 16
@@ -25,7 +26,7 @@ Flickable {
         spacing: 16
 
         Repeater {
-            model: Data.entries
+            model: page.entries
 
             Ui.UiPanel {
                 id: entry

@@ -2,6 +2,16 @@
 
 Format: neueste Einträge oben, Gruppen *Hinzugefügt / Geändert / Behoben*.
 
+## [0.19.0] – 2026-12-22
+### Hinzugefügt
+- **Splashscreen** mit dem drehenden Stern, auf dem Desktop und beim Laden der Web-App.
+- Menüpunkt **Hinweis**, nur auf GitHub Pages: dies ist eine Demo zum Code im Repo.
+### Geändert
+- **Klare Sicht** ist ein eigener Button oben rechts statt eines Menüeintrags (ADR 0022).
+### Behoben
+- iPhone: die Ränder um die Dynamic Island haben die Farbe des Bildes.
+- Programm-Icon unter Windows und macOS.
+
 ## [0.18.0] – 2026-12-22
 ### Hinzugefügt
 - Freie Software unter **GPL-3.0-or-later**, mit Lizenzhinweisen in jeder Auslieferung und in der FAQ (ADR 0021).
