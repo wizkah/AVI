@@ -2,6 +2,68 @@
 
 Format: neueste Einträge oben, Gruppen *Hinzugefügt / Geändert / Behoben*.
 
+## [0.18.0] – 2026-12-22
+### Hinzugefügt
+- Freie Software unter **GPL-3.0-or-later**, mit Lizenzhinweisen in jeder Auslieferung und in der FAQ (ADR 0021).
+- README, Beitrags- und Sicherheitsregeln; CI und Veröffentlichung der PWA auf GitHub Pages.
+
+## [0.17.0] – 2026-12-22
+### Hinzugefügt
+- Menüpunkt **Server** (nur Desktop): liefert die PWA per HTTPS ins lokale Netz, mit QR-Codes für Zertifikat und Anwendung (ADR 0020).
+
+## [0.16.0] – 2026-12-21
+### Hinzugefügt
+- **PWA**: dieselbe App im Browser, installierbar und ohne Netz startfähig (`gui/package-web.ps1`, ADR 0019).
+- Kompass und Standort im Browser, falls das Gerät sie hat und freigibt.
+
+## [0.15.0] – 2026-12-21
+### Geändert
+- Möbius-Spaghetti: eine große Spule in der Mitte und **vier kleine in den Ecken**, wie bei den Sternen.
+### Entfernt
+- Gouda-Pyramide, Gurken und Zinnfolie samt ihren Bauweisen und Baustoffen (ADR 0018).
+
+## [0.14.0] – 2026-12-21
+### Hinzugefügt
+- Neue Figur und Bauweise **Möbius-Spaghetti-Spule**; sie erscheint beim Start (die Hildegard-Sterne bleiben im Menü).
+- Neue Fragen in der FAQ.
+### Geändert
+- Der Name steht in der Oberfläche und im macOS-Bundle nur noch ausgeschrieben.
+
+## [0.13.0] – 2026-12-21
+### Hinzugefügt
+- **Doppelklick** ins Bild dreht die Figuren in 2 s in den Ausgangszustand zurück.
+- Kompass-Label **Wahrer Norden**; er zeigt nach **Bielefeld** (Systemkompass und Standort unter Windows, ohne Standort 127°; ADR 0017).
+### Geändert
+- Der Menü-Button bleibt beim offenen Menü stehen.
+- Der Formwandel zur Kugel ruht vorerst.
+
+## [0.12.0] – 2026-12-21
+### Geändert
+- Analysenator mit den Instrumenten aus **krelantis::ui**: VU-Meter, Kompass, Verlauf mit Zeitachse und Messwerte (ADR 0016).
+### Hinzugefügt
+- Windows-Build und Paket (`gui/package-windows.ps1`).
+- **FAQ** als letzter Menüpunkt: Antworten auf alle Fragen, die SIE lieber nicht beantwortet sähen.
+
+## [0.11.0] – 2026-12-20
+### Geändert
+- **Menü-Button** (ADR 0015): bei den Figuren erscheint er nach einem Klick irgendwohin und verschwindet bei einem Klick daneben; beim Analysenator ist er immer da.
+- Vril-Resonanz als **VU-Meter**; die Mondphase ist **echt** (Kalender, Anzeige zittert leicht).
+- Alle passenden krelantis::ui-Effekte aktiv (Glas, Dispersion, Parallaxe, Abtastlinie, Tiefe, Material).
+### Hinzugefügt
+- **Kompass** auf wahren Norden mit wandernder Gerätelage.
+### Entfernt
+- Das Panel mit der Schichtenzeichnung.
+### Behoben
+- Die Tests laufen ohne sichtbare Fenster (`QT_QPA_PLATFORM=offscreen`); beim Bauen startet die App nicht mehr.
+
+## [0.10.0] – 2026-12-20
+### Geändert
+- GUI neu in Qt Quick mit **krelantis::ui**; das Flutter-Frontend entfällt (ADR 0013).
+- Figuren mit Raster-, Licht- und CRT-Effekten.
+- Analysenator: Regler ersetzt durch **gemessene Werte** (ADR 0014).
+### Hinzugefügt
+- **Klare Sicht** (Menü oder K) zeigt die Figuren ohne Effekte.
+
 ## [0.9.0] – 2026-12-20
 ### Geändert
 - Beim Start ist **nur die Figur** zu sehen (ADR 0012).

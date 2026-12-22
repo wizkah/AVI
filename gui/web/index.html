@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Acroamatic Vril Impostator</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0d0817">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0817; color: #cbb8f0;
+               font-family: system-ui, sans-serif; overscroll-behavior: none; }
+  #screen { position: fixed; inset: env(safe-area-inset-top) env(safe-area-inset-right)
+            env(safe-area-inset-bottom) env(safe-area-inset-left); touch-action: none; }
+  #status[hidden] { display: none; }
+  #status { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 1em; }
+</style>
+</head>
+<body>
+<div id="screen"></div>
+<div id="status">Das Orgon wird geladen …</div>
+<script src="sensors.js"></script>
+<script src="qtloader.js"></script>
+<script src="avi.js"></script>
+<script>
+  if ("serviceWorker" in navigator)
+    navigator.serviceWorker.register("sw.js");
+
+  const status = document.getElementById("status");
+  const fail = text => { status.hidden = false; status.textContent = "Das Orgon ist entwichen: " + text; };
+  qtLoad({
+    qt: {
+      containerElements: [document.getElementById("screen")],
+      entryFunction: window.avi_entry,
+      onLoaded: () => { status.hidden = true; },
+      onExit: data => fail(data.text || "Exit " + data.code),
+    },
+  }).catch(error => fail(error.message));
+</script>
+</body>
+</html>

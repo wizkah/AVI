@@ -1,0 +1,17 @@
+# Lizenztexte der Abhängigkeiten
+
+Erzeugt mit cargo-about (Aufruf in `about.toml`). Übersicht: `THIRD-PARTY-NOTICES.md`.
+
+{{#each licenses}}
+## {{{name}}}
+
+Verwendet von:
+{{#each used_by}}
+- {{crate.name}} {{crate.version}}{{#if crate.repository}} ({{crate.repository}}){{/if}}
+{{/each}}
+
+```text
+{{{text}}}
+```
+
+{{/each}}

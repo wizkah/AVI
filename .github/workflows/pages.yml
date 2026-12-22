@@ -1,0 +1,62 @@
+# Baut die PWA; von main aus wird sie auf GitHub Pages veröffentlicht, sobald das Repo öffentlich ist.
+name: PWA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      # Werkzeuge, die beim Bauen auf dem Host laufen.
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.8.3
+          arch: win64_msvc2022_64
+          modules: qtshadertools
+          cache: true
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.8.3
+          host: all_os
+          target: wasm
+          arch: wasm_singlethread
+          modules: qtshadertools
+          cache: true
+      - name: Install emsdk and Rust
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$env:RUNNER_TEMP\emsdk"
+          & "$env:RUNNER_TEMP\emsdk\emsdk.bat" install 3.1.56
+          & "$env:RUNNER_TEMP\emsdk\emsdk.bat" activate 3.1.56
+          rustup toolchain install 1.86.0 --profile minimal --target wasm32-unknown-emscripten
+      - name: Build the PWA
+        shell: pwsh
+        run: .\gui\package-web.ps1 -Qt (Split-Path $env:QT_ROOT_DIR) -Emsdk "$env:RUNNER_TEMP\emsdk"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: gui/dist-web
+
+  deploy:
+    needs: web
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

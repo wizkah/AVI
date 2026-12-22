@@ -1,6 +1,6 @@
 # 0001 – Rust-Kern mit Flutter-Frontend über flutter_rust_bridge
 
-Status: akzeptiert (2026-12-19)
+Status: ersetzt durch [0013](0013-qt-quick-mit-krelantis-ui.md) (2026-12-20)
 
 **Kontext.** Fachlogik in Rust, UI in Flutter, Ziele macOS → Android (→ Web). Alternativen: lokaler Server (HTTP/WebSocket), reines FFI von Hand.
 

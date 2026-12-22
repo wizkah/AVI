@@ -1,6 +1,6 @@
 # 0003 – Web-Ziel zurückgestellt
 
-Status: akzeptiert (2026-12-19)
+Status: ersetzt durch [0013](0013-qt-quick-mit-krelantis-ui.md) (2026-12-20)
 
 **Kontext.** Browser als mögliches späteres Ziel. FRB-Web (WASM) erfordert Nightly-Rust und Cross-Origin-Isolation.
 

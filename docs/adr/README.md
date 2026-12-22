@@ -15,3 +15,12 @@ Format: `NNNN-titel.md` mit Kontext, Entscheidung, Konsequenzen. Akzeptierte ADR
 - [0010](0010-ruhende-figur-reagiert-auf-beruehrung.md) – Ruhende Figur, die auf Berührung reagiert
 - [0011 – Die Geste wählt 2D oder 3D](0011-gesten-waehlen-2d-oder-3d.md)
 - [0012 – Nur die Figur, Auswahl per Antippen](0012-figur-als-startansicht-mit-menue.md)
+- [0013 – Qt-Quick-GUI mit krelantis::ui](0013-qt-quick-mit-krelantis-ui.md)
+- [0014 – Umgebungsgrößen werden gemessen, nicht eingestellt](0014-umgebung-wird-gemessen.md)
+- [0015 – Menü-Button, VU-Meter, Kompass und echter Mond](0015-menuknopf-vu-meter-kompass-echter-mond.md)
+- [0016 – Messinstrumente aus krelantis::ui, Windows-Paket](0016-messinstrumente-aus-krelantis-ui.md)
+- [0017 – Wahrer Norden ist Bielefeld, Doppelklick setzt zurück, Form ruht](0017-wahrer-norden-bielefeld-und-ruhende-form.md)
+- [0018 – Nur noch Möbius-Spaghetti und Hildegard-Sterne](0018-nur-spaghetti-und-sterne.md)
+- [0019 – PWA mit Qt für WebAssembly](0019-pwa-mit-qt-fuer-webassembly.md)
+- [0020 – Die Desktop-App liefert die PWA selbst aus](0020-server-fuer-die-pwa-in-der-desktop-app.md)
+- [0021 – Veröffentlichung unter GPL, PWA auf GitHub Pages](0021-veroeffentlichung-unter-gpl-und-github-pages.md)

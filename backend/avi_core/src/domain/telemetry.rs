@@ -1,6 +1,10 @@
+use super::params::Params;
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Telemetry {
     pub t_ms: u64,
+    /// Was das Messgerät in diesem Takt abgelesen hat.
+    pub measured: Params,
     /// 0..100
     pub orgon_flux: f32,
     /// 0..100

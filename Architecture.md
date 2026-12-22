@@ -1,47 +1,50 @@
 # Architecture
 
 **AVI – Acroamatic Vril Impostator**: ein Esoterik-Brett-Simulator, der sich nicht ernst nimmt.
-Ein Brett wird aus Schichten (Dinkel, Eisenwolle, Gouda, Essiggurke …) gebaut, ein Mond-/Glaubens-/Skeptiker-Modell
+Ein Brett wird aus Schichten (Dinkel, Eisenwolle, Spaghetti, Kupfer …) gebaut, ein Mond-/Glaubens-/Skeptiker-Modell
 erzeugt daraus Pseudo-Messwerte (Orgon-Fluss, Vril-Resonanz, Schwurbel-Index).
 
 ## Überblick
 
 ```
-┌──────────────────────── Flutter (avi_app/lib) ────────────────────────┐
-│ presentation  ──►  domain (Entities, Gateway-Port, Use Cases)          │
-│ (Widgets, rxdart ViewModel)         ▲                                  │
-│                                data/RustSimulationGateway (Adapter)    │
+┌──────────────────────── Qt Quick (gui) ────────────────────────────────┐
+│ qml ──► presentation (ViewModel) ──► domain (Typen, Gateway-Port)       │
+│  │ krelantis::ui          scene (Figuren)    ▲                          │
+│                                      data/RustGateway (Adapter)         │
 └───────────────────────────────────────┬────────────────────────────────┘
-                                        │ flutter_rust_bridge (FFI)
+                                        │ C-Schnittstelle
 ┌───────────────────────────────────────▼────────────────────────────────┐
-│ avi_app/rust  (avi_bridge): DTOs + SimulationHandle, nur Mapping        │
+│ backend/avi_ffi: nur Mapping auf JSON                                   │
 └───────────────────────────────────────┬────────────────────────────────┘
-                                        │
 ┌───────────────────────────────────────▼────────────────────────────────┐
-│ backend/avi_core (reines Rust)                                         │
-│ infrastructure: StaticCatalog, XorShift                                │
-│ application:    Ports, Use Cases, Simulation                           │
-│ domain:         Material, Design, Params, Telemetry, physics (pure)    │
-└────────────────────────────────────────────────────────────────────────┘
+│ backend/avi_core (reines Rust)                                          │
+│ infrastructure: StaticCatalog, XorShift, DriftingSensor                 │
+│ application:    Ports, Use Cases, Simulation                            │
+│ domain:         Material, Design, Params, Telemetry, physics, environment│
+└─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ## Verzeichnisse
 | Pfad | Inhalt |
 |---|---|
-| `backend/avi_core` | Fachkern, `cargo test` ohne Flutter |
-| `avi_app/rust` | Bridge-Crate (cdylib), hängt von `avi_core` ab |
-| `avi_app/lib/domain` | Entities, `SimulationGateway`, Use Cases |
-| `avi_app/lib/data` | Gateway-Implementierung über generierte FRB-Bindings |
-| `avi_app/lib/presentation` | ViewModel (rxdart), Seiten, Painter |
-| `avi_app/lib/src/rust` | **generiert** (nicht von Hand ändern) |
+| `backend/avi_core` | Fachkern, `cargo test` |
+| `backend/avi_ffi` | C-Schnittstelle (`avi_ffi.h`, statische Bibliothek) |
+| `gui/src` | Composition Root, `domain`, `data`, `presentation`, `scene` |
+| `gui/qml` | Oberfläche |
+| `gui/tests` | Qt-Tests für Szene, ViewModel, Oberfläche |
+| `gui/web` | Hülle der PWA: Seite, Manifest, Service Worker, Gerätesensoren |
+| `backend/avi_server` | HTTPS-Server der Desktop-App für die PWA: Zertifikate, Auslieferung, QR-Muster |
 | `docs/adr` | Architecture Decision Records |
 
 ## Datenfluss (Telemetrie)
-1. Das ViewModel hält `BehaviorSubject<Params>` und die gewählte Bauweise.
-2. `selected id` → `switchMap` → `RunSimulation` → `SimulationGateway.run(id, params$)`.
-3. Der Adapter startet in Rust ein `SimulationHandle`, schiebt Param-Änderungen hinein und ruft alle 100 ms `step(dt)`.
-4. Rust liefert `Telemetry` (Smoothing + Rauschen + Urteil); die Widgets rendern per `StreamBuilder`.
-Zustand liegt in Rust; Dart steuert nur den Takt. Das hält das Backend deterministisch testbar.
+1. Das ViewModel startet je Bauweise eine Simulation über das `SimulationGateway`.
+2. Alle 100 ms ruft es `step`; Rust liest den Sensor, rechnet und liefert Telemetrie samt Messwerten.
+3. QML zeigt die Werte an. Nichts fließt von der Oberfläche in die Simulation zurück.
+
+## Bauen
+`gui/build.sh` baut, testet und legt die App in `gui/dist` ab. Voraussetzungen: Qt ≥ 6.8 (mit Shader Tools), CMake, Ninja, Rust.
+
+`gui/package-web.ps1` baut die PWA nach `gui/dist-web`. Zusätzlich nötig: das Qt-Kit `wasm_singlethread`, die dazu passende emsdk und Rust 1.86.0 mit dem Ziel `wasm32-unknown-emscripten`.
 
 ## Pseudo-Physik (domain/physics.rs, alles reine Operationen)
 - **Stapel-Score:** Wechsel zwischen organischer und metallischer Schicht, gewichtet nach Dicke (Orgon-Prinzip).
@@ -52,12 +55,10 @@ Zustand liegt in Rust; Dart steuert nur den Takt. Das hält das Backend determin
 - **Urteil:** Textstufen inkl. „Placebo-Kollaps“ (viel Glaube + viel Skeptiker).
 
 ## Bauweisen (Katalog)
-1. Hildegard'scher Orgon-Akkumulator
-2. Gouda-Pyramiden-Resonator
-3. Tesla-Gurken-Spule
-4. Quanten-Zinnfolienhut-Matrix
+1. Möbius-Spaghetti-Spule
+2. Hildegard'scher Orgon-Akkumulator
 
 Neue Bauweisen = neuer Eintrag im Katalog.
 
 ## Zielplattformen
-Entwicklung: macOS. Später: Android (cargokit baut Rust mit), Web (flutter_rust_bridge WASM, siehe ADR-0003).
+macOS, Windows und Web als PWA (ADR 0019), veröffentlicht auf GitHub Pages (ADR 0021). Android ist offen.

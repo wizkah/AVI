@@ -1,0 +1,14 @@
+[package]
+name = "avi_server"
+version = "0.1.0"
+license = "GPL-3.0-or-later"
+edition = "2021"
+description = "HTTPS-Server der Desktop-App: liefert die PWA ins lokale Netz"
+
+[dependencies]
+flate2 = "1.1.11"
+qrcodegen = "1.8.0"
+rcgen = { version = "0.14.12", default-features = false, features = ["ring", "pem", "crypto"] }
+ring = "0.17.14"
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
+time = "0.3.55"
