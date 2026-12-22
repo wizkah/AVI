@@ -13,7 +13,7 @@ jobs:
   rust:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: rustup toolchain install stable --profile minimal
       - run: cargo test --manifest-path backend/avi_core/Cargo.toml --locked
       - run: cargo test --manifest-path backend/avi_server/Cargo.toml --locked
@@ -22,7 +22,7 @@ jobs:
   gui-windows:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: jurplel/install-qt-action@v4
         with:
           version: 6.8.3
