@@ -45,7 +45,7 @@ mod tests {
     fn run(id: &str, params: Params, steps: u32) -> f32 {
         let mut sim =
             start_simulation(&StaticCatalog, id, Box::new(Fixed(params)), Box::new(XorShift::new(42))).unwrap();
-        (0..steps).map(|_| sim.step(100, DeviceReading::default())).last().unwrap().vril_resonance
+        (0..steps).map(|_| sim.step(100, DeviceReading::default(), crate::domain::signal::HOME_HZ)).last().unwrap().vril_resonance
     }
 
     #[test]

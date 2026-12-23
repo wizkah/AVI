@@ -127,7 +127,7 @@ QList<SceneObject> mobiusSpaghetti()
 const QList<ShapeInfo> &shapeCatalog()
 {
     static const QList<ShapeInfo> catalog{
-        {QStringLiteral("mobius-spaghetti"), QStringLiteral("Möbius-Spaghetti-Spule"), mobiusSpaghetti},
+        {QStringLiteral("mobius-spaghetti"), QStringLiteral("Möbius-Spaghetti"), mobiusSpaghetti},
         {QStringLiteral("hildegard-orgon"), QStringLiteral("Hildegard-Sterne"), hildegardStars},
     };
     return catalog;

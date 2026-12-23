@@ -58,7 +58,7 @@ fn reading(heading_deg: f64, latitude: f64, longitude: f64) -> DeviceReading {
     }
 }
 
-/// Kompasskurs in Grad und Standort in Grad; was das Gerät nicht weiß, ist NaN.
+/// Abstimmfrequenz in Hertz, Kompasskurs und Standort in Grad; was das Gerät nicht weiß, ist NaN.
 ///
 /// # Safety
 /// `simulation` stammt aus `avi_simulation_start` und ist noch nicht freigegeben.
@@ -66,13 +66,14 @@ fn reading(heading_deg: f64, latitude: f64, longitude: f64) -> DeviceReading {
 pub unsafe extern "C" fn avi_simulation_step(
     simulation: *mut AviSimulation,
     dt_ms: u32,
+    tuned_hz: f64,
     device_heading_deg: f64,
     latitude: f64,
     longitude: f64,
 ) -> *mut c_char {
     let device = reading(device_heading_deg, latitude, longitude);
     match simulation.as_mut() {
-        Some(s) => owned(json::telemetry(&s.0.step(dt_ms, device))),
+        Some(s) => owned(json::telemetry(&s.0.step(dt_ms, device, tuned_hz as f32))),
         None => std::ptr::null_mut(),
     }
 }
@@ -107,7 +108,7 @@ mod tests {
     #[test]
     fn telemetry_json_carries_the_measured_values() {
         let mut sim = start("mobius-spaghetti", 1, 0).unwrap();
-        let value: serde_json::Value = serde_json::from_str(&json::telemetry(&sim.step(100, DeviceReading::default()))).unwrap();
+        let value: serde_json::Value = serde_json::from_str(&json::telemetry(&sim.step(100, DeviceReading::default(), 873.14))).unwrap();
         assert!(value["measured"]["moonPhase"].is_number());
         assert!(value["measured"]["heading"].is_number());
     }

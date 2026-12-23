@@ -24,7 +24,7 @@ if(EXISTS "${KRELANTIS_UI_SOURCE_DIR}/CMakeLists.txt")
 endif()
 FetchContent_Declare(krelantis_ui
     GIT_REPOSITORY https://github.com/wizkah/krelantis.ui.git
-    GIT_TAG 14a8218)
+    GIT_TAG 02508ab)
 FetchContent_MakeAvailable(krelantis_ui)
 
 # Rust-Kern samt C-Schnittstelle
@@ -69,7 +69,8 @@ endif()
 qt_add_resources(avi_gui avi_qml
     PREFIX /avi
     BASE qml
-    FILES qml/Main.qml qml/FigureView.qml qml/DisplayMenu.qml qml/Analysenator.qml
+    FILES qml/Main.qml qml/FigureView.qml qml/DisplayMenu.qml qml/TopBar.qml qml/Selector.qml
+          qml/Analysenator.qml qml/Kompass.qml qml/Raumsonde.qml
           qml/Faq.qml qml/FaqEntries.js qml/ServerPage.qml qml/QrCode.qml qml/Splash.qml
 )
 

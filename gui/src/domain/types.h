@@ -36,6 +36,8 @@ struct Telemetry {
     double vrilResonance = 0;
     double schwurbelIndex = 0;
     double auraGlow = 0;
+    QList<double> waveform;
+    QList<double> spectrum;
     QString verdict;
     Measurement measured;
 };
@@ -44,7 +46,7 @@ struct Telemetry {
 class Simulation {
 public:
     virtual ~Simulation() = default;
-    virtual Telemetry step(int dtMs) = 0;
+    virtual Telemetry step(int dtMs, double tunedHz) = 0;
 };
 
 /// Port zum Backend. Die Implementierung lebt in `data/`.

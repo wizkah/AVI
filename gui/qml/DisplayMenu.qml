@@ -15,22 +15,28 @@ Ui.UiMenu {
     // Die Vorgabe der Bibliothek liest Window.height am Popup, was Qt mit einer Warnung quittiert.
     implicitHeight: entriesHeight + topPadding + bottomPadding
 
-    Instantiator {
-        model: menu.viewModel.displays
-        delegate: Ui.UiMenuItem {
-            required property var modelData
-            theme: menu.theme
-            text: modelData.label
-            checkable: true
-            checked: menu.page === "" && menu.viewModel.display === modelData.id
-            onTriggered: {
-                checked = Qt.binding(() => menu.page === "" && menu.viewModel.display === modelData.id)
-                menu.displayChosen()
-                menu.viewModel.selectDisplay(modelData.id)
-            }
+    Ui.UiMenuItem {
+        theme: menu.theme
+        text: qsTr("Boards")
+        checkable: true
+        checked: menu.page === "" && menu.viewModel.figure
+        onTriggered: {
+            checked = Qt.binding(() => menu.page === "" && menu.viewModel.figure)
+            menu.displayChosen()
+            menu.viewModel.showBoards()
         }
-        onObjectAdded: (index, object) => menu.insertItem(index, object)
-        onObjectRemoved: (index, object) => menu.removeItem(object)
+    }
+
+    Ui.UiMenuItem {
+        theme: menu.theme
+        text: qsTr("Analysenatoren")
+        checkable: true
+        checked: menu.page === "" && !menu.viewModel.figure
+        onTriggered: {
+            checked = Qt.binding(() => menu.page === "" && !menu.viewModel.figure)
+            menu.displayChosen()
+            menu.viewModel.showAnalysers()
+        }
     }
 
     Ui.UiMenuSeparator { theme: menu.theme }
