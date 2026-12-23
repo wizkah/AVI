@@ -7,6 +7,9 @@ Format: neueste Einträge oben, Gruppen *Hinzugefügt / Geändert / Behoben*.
 ### Geändert
 
 - Mehr Pointen in der FAQ und klarere Verwendung von „SIE“.
+- Das Menü wählt zwischen **Boards** und **Analysenatoren**; die jeweilige Auswahl steht in der Kopfzeile (ADR 0023).
+- **Klare Sicht** ist ein erkennbarer Toggle-Button (`UiToggleButton` aus krelantis::ui).
+- Der **Wahrer-Norden-Kompass** ist ein eigener Analysenator neben dem Vril-Analysenator; die Raumsonde steht bei ihm.
 
 ## [0.19.0] – 2026-12-22
 ### Hinzugefügt

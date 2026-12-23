@@ -84,10 +84,8 @@ private slots:
 
         auto *scene = window->findChild<QQuickItem *>("scene");
         QVERIFY(scene);
-        for (const auto &entry : vm.displays()) {
+        for (const auto &entry : vm.boards()) {
             const QString id = entry.toMap()["id"].toString();
-            if (id == ViewModel::analysenator)
-                continue;
             vm.selectDisplay(id);
             shot(window, id);
         }
@@ -122,12 +120,29 @@ private slots:
         shot(window, "menu");
         QMetaObject::invokeMethod(menu, "close");
         QTRY_VERIFY(!menu->property("visible").toBool());
-        // "Klare Sicht" hat einen eigenen Button oben rechts: per Zeiger abschalten wie der Nutzer.
+        // "Klare Sicht" ist ein Toggle-Button oben rechts: per Zeiger abschalten wie der Nutzer.
         auto *clear = window->findChild<QQuickItem *>("clearButton");
         QVERIFY(clear && clear->isVisible());
+        QVERIFY(clear->property("checked").toBool());
         QVERIFY(clear->x() + clear->width() > window->width() - 20);
         clickCentre(window, clear);
         QTRY_VERIFY(!vm.clearView());
+        QVERIFY(!clear->property("checked").toBool());
+        // In derselben Reihe liegt die Auswahl der Boards.
+        auto *boards = window->findChild<QQuickItem *>("boards");
+        QVERIFY(boards && boards->isVisible());
+        QCOMPARE(boards->y(), clear->y());
+        QCOMPARE(boards->property("currentIndex").toInt(), 1);
+        const auto choose = [&](QQuickItem *bar, int index) {
+            QQuickItem *tab = nullptr;
+            QVERIFY(QMetaObject::invokeMethod(bar, "itemAt", Q_RETURN_ARG(QQuickItem *, tab), Q_ARG(int, index)));
+            clickCentre(window, tab);
+        };
+        choose(boards, 0);
+        QTRY_COMPARE(vm.display(), "mobius-spaghetti");
+        shot(window, "boards");
+        choose(boards, 1);
+        QTRY_COMPARE(vm.display(), "hildegard-orgon");
 
         // Doppelklick: die Figur dreht zurück, der Button bleibt wie er war.
         const bool shown = button->isVisible();
@@ -143,13 +158,24 @@ private slots:
         QTest::qWait(200);
         for (QQuickItem *item : descendants(window->contentItem()))
             QVERIFY2(!QByteArray(item->metaObject()->className()).contains("Slider"), "kein Slider erlaubt");
-        auto *compass = window->findChild<QQuickItem *>("compass");
         auto *history = window->findChild<QQuickItem *>("history");
-        QVERIFY(compass && history);
+        QVERIFY(history);
+        QCOMPARE(history->property("sampleCount").toInt(), vm.history().size());
+        QVERIFY(!window->findChild<QQuickItem *>("compass"));
+        QVERIFY(!window->findChild<QQuickItem *>("probe"));
+        shot(window, "analysenator");
+        auto *analysers = window->findChild<QQuickItem *>("analysers");
+        QVERIFY(analysers && analysers->isVisible());
+        QVERIFY(!boards->isVisible());
+        choose(analysers, 1);
+        QTRY_COMPARE(vm.display(), ViewModel::compass);
+        QTRY_VERIFY(window->findChild<QQuickItem *>("compass"));
+        auto *compass = window->findChild<QQuickItem *>("compass");
+        QVERIFY(compass);
         const double degrees = std::fmod(vm.readings()["heading"].toDouble() * 360.0, 360.0);
         QVERIFY(std::abs(compass->property("degrees").toDouble() - degrees) < 0.01);
-        QCOMPARE(history->property("sampleCount").toInt(), vm.history().size());
         QVERIFY(window->findChild<QQuickItem *>("compassLabel"));
+        QVERIFY(window->findChild<QQuickItem *>("probe"));
         // Ohne Kompass steht wahrer Norden bei 127°; mit Kompass auf 127° genau voraus.
         QVERIFY(std::abs(compass->property("degrees").toDouble() - 233) < 5);
         m_sensors.heading = 127;
@@ -162,14 +188,28 @@ private slots:
         QVERIFY(std::abs(std::remainder(compass->property("degrees").toDouble(), 360.0)) < 5);
         m_sensors.here.reset();
         vm.tick();
-        shot(window, "analysenator");
+        shot(window, "kompass");
         QVERIFY(button->isVisible()); // beim Analysenator immer da
         QVERIFY(!clear->isVisible());
         clickCentre(window, button);
         QTRY_VERIFY(menu->property("visible").toBool());
         QMetaObject::invokeMethod(menu, "close");
         window->resize(520, 900);
-        shot(window, "analysenator-schmal");
+        shot(window, "kompass-schmal");
+        window->resize(375, 760);
+        shot(window, "kompass-375");
+        vm.selectDisplay(ViewModel::analysenator);
+        shot(window, "analysenator-375");
+        vm.selectDisplay("mobius-spaghetti");
+        window->setProperty("menuButtonShown", true);
+        shot(window, "boards-375");
+        vm.setClearView(true);
+        shot(window, "boards-375-klar");
+        window->resize(900, 680);
+        shot(window, "boards-klar");
+        vm.setClearView(false);
+        window->resize(520, 900);
+        vm.selectDisplay(ViewModel::compass);
 
         // Die FAQ ist der letzte Menüpunkt; eine Darstellung zu wählen führt wieder zurück.
         const auto trigger = [&](int index) {
@@ -185,7 +225,8 @@ private slots:
         shot(window, "faq-schmal");
         window->resize(900, 680);
         shot(window, "faq");
-        trigger(vm.displays().size() - 1); // der Analysenator, der darunter noch gewählt ist
+        trigger(1); // Analysenatoren: führt zum zuletzt gewählten zurück
+        QTRY_COMPARE(vm.display(), ViewModel::compass);
         QTRY_VERIFY(!window->property("faqShown").toBool());
         QVERIFY2(m_warnings.isEmpty(), qPrintable(m_warnings.join('\n')));
     }
@@ -224,8 +265,8 @@ private slots:
         QVERIFY(QTest::qWaitForWindowExposed(window));
         auto *menu = window->findChild<QObject *>("displayMenu");
         QVERIFY(menu);
-        // Darstellungen, Trenner, Hinweis, FAQ.
-        QCOMPARE(menu->property("count").toInt(), vm.displays().size() + 3);
+        // Boards, Analysenatoren, Trenner, Hinweis, FAQ.
+        QCOMPARE(menu->property("count").toInt(), 5);
 
         window->setProperty("menuButtonShown", true);
         clickCentre(window, window->findChild<QQuickItem *>("menuButton"));
@@ -261,8 +302,8 @@ private slots:
         QVERIFY(QTest::qWaitForWindowExposed(window));
         auto *menu = window->findChild<QObject *>("displayMenu");
         QVERIFY(menu);
-        // Darstellungen, Trenner, Server, FAQ.
-        QCOMPARE(menu->property("count").toInt(), vm.displays().size() + 3);
+        // Boards, Analysenatoren, Trenner, Server, FAQ.
+        QCOMPARE(menu->property("count").toInt(), 5);
 
         window->setProperty("menuButtonShown", true);
         auto *button = window->findChild<QQuickItem *>("menuButton");

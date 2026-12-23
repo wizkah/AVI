@@ -35,7 +35,7 @@ Window {
 
     function openMenu(): void {
         menuButtonShown = true // der Button bleibt neben dem offenen Menü stehen
-        menu.popup(menuButton.x, menuButton.y + menuButton.height + 4)
+        menu.popup(topBar.menuButton.x, topBar.menuButton.y + topBar.menuButton.height + 4)
     }
 
     Component.onCompleted: {
@@ -121,7 +121,8 @@ Window {
         sourceComponent: window.page === "faq" ? faq
                          : window.page === "server" ? server
                          : window.page === "notice" ? notice
-                         : window.viewModel.figure ? figure : analysenator
+                         : window.viewModel.figure ? figure
+                         : window.viewModel.display === "kompass" ? kompass : analysenator
     }
 
     Component {
@@ -169,25 +170,34 @@ Window {
     }
 
     Component {
-        id: analysenator
-        Analysenator {
+        id: kompass
+        Kompass {
+            topInset: topBar.height
             theme: theme
             viewModel: window.viewModel
             backdrop: backdrop
         }
     }
 
-    Ui.UiButton {
-        id: menuButton
-        objectName: "menuButton"
-        x: 12
-        y: 12
+    Component {
+        id: analysenator
+        Analysenator {
+            topInset: topBar.height
+            theme: theme
+            viewModel: window.viewModel
+            backdrop: backdrop
+        }
+    }
+
+    TopBar {
+        id: topBar
+        width: parent.width
         z: 10
         theme: theme
-        text: qsTr("Menü")
-        visible: window.menuButtonVisible
-        onClicked: window.openMenu()
-        Accessible.name: qsTr("Darstellung wählen")
+        viewModel: window.viewModel
+        choosing: window.page === ""
+        shown: window.menuButtonVisible
+        onMenuRequested: window.openMenu()
     }
 
     // Im Browser begrüßt schon die Ladeseite mit dem Stern.
@@ -200,23 +210,6 @@ Window {
             theme: theme
             duration: window.splashDuration
         }
-    }
-
-    // Klare Sicht oben rechts; erscheint bei den Figuren zusammen mit dem Menü-Button.
-    Ui.UiButton {
-        objectName: "clearButton"
-        anchors.right: parent.right
-        anchors.margins: 12
-        y: 12
-        z: 10
-        theme: theme
-        text: qsTr("Klare Sicht")
-        primary: window.viewModel.clearView
-        visible: window.figureShown && window.menuButtonShown
-        onClicked: window.viewModel.clearView = !window.viewModel.clearView
-        Accessible.name: text
-        Accessible.checkable: true
-        Accessible.checked: window.viewModel.clearView
     }
 
     DisplayMenu {

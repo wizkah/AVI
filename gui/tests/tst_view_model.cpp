@@ -62,6 +62,23 @@ private slots:
         QCOMPARE(gateway.started.size(), 2);
     }
 
+    void menuReturnsToTheLastBoardAndAnalyser()
+    {
+        FakeGateway gateway;
+        ViewModel vm(gateway);
+        vm.selectDisplay("hildegard-orgon");
+        vm.showAnalysers();
+        QCOMPARE(vm.display(), ViewModel::analysenator);
+        vm.selectDisplay(ViewModel::compass);
+        QVERIFY(!vm.figure());
+        vm.showBoards();
+        QCOMPARE(vm.display(), "hildegard-orgon");
+        QVERIFY(vm.figure());
+        vm.showAnalysers();
+        QCOMPARE(vm.display(), ViewModel::compass);
+        QCOMPARE(gateway.started.size(), 2);
+    }
+
     void historyIsBounded()
     {
         FakeGateway gateway;

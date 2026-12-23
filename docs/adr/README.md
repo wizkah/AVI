@@ -25,3 +25,4 @@ Format: `NNNN-titel.md` mit Kontext, Entscheidung, Konsequenzen. Akzeptierte ADR
 - [0020 – Die Desktop-App liefert die PWA selbst aus](0020-server-fuer-die-pwa-in-der-desktop-app.md)
 - [0021 – Veröffentlichung unter GPL, PWA auf GitHub Pages](0021-veroeffentlichung-unter-gpl-und-github-pages.md)
 - [0022 – Klare Sicht als eigener Button, Seitenränder folgen der App](0022-klare-sicht-als-button-und-seitenfarbe.md)
+- [0023 – Menü nach Boards und Analysenatoren, Auswahl in der Kopfzeile](0023-boards-und-analysenatoren.md)

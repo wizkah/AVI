@@ -9,18 +9,24 @@ ViewModel::ViewModel(SimulationGateway &gateway, QObject *parent)
 {
     m_clock.setInterval(tickMs);
     connect(&m_clock, &QTimer::timeout, this, &ViewModel::tick);
-    m_display = shapeCatalog().first().id;
+    m_board = shapeCatalog().first().id;
+    m_display = m_board;
     if (!m_designs.isEmpty())
         selectDesign(m_designs.first());
 }
 
-QVariantList ViewModel::displays() const
+QVariantList ViewModel::boards() const
 {
     QVariantList result;
     for (const ShapeInfo &shape : shapeCatalog())
         result.append(QVariantMap{{"id", shape.id}, {"label", shape.label}});
-    result.append(QVariantMap{{"id", analysenator}, {"label", QStringLiteral("Vril-Analysenator")}});
     return result;
+}
+
+QVariantList ViewModel::analysers() const
+{
+    return {QVariantMap{{"id", analysenator}, {"label", QStringLiteral("Vril-Analysenator")}},
+            QVariantMap{{"id", compass}, {"label", QStringLiteral("Wahrer-Norden-Kompass")}}};
 }
 
 QVariantMap ViewModel::design() const
@@ -56,6 +62,10 @@ void ViewModel::selectDisplay(const QString &id)
     if (m_display == id)
         return;
     m_display = id;
+    if (id == analysenator || id == compass)
+        m_analyser = id;
+    else
+        m_board = id;
     emit displayChanged();
     for (const Design &d : std::as_const(m_designs)) {
         if (d.id == id && d.id != m_design.id)
