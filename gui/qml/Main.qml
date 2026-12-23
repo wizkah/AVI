@@ -39,15 +39,18 @@ Window {
     }
 
     Component.onCompleted: {
-        // Violett kann mehr als die Voreinstellung: Tiefenstaffelung und Material dazuschalten.
-        for (const effect of ["streak", "flicker", "idleInterference", "alertInterference", "pulse", "lock",
-                              "depth", "material", "edgeRefraction", "grain", "measure", "focusSweep"])
-            theme.effects.setCharacterEffectEnabled(theme.family, effect, true)
+        // Violett und Grün können mehr als die Voreinstellung: alles dazuschalten.
+        for (const family of ["violet", "green"])
+            for (const effect of ["streak", "flicker", "idleInterference", "alertInterference", "pulse", "lock",
+                                  "depth", "material", "edgeRefraction", "grain", "measure", "focusSweep"])
+                theme.effects.setCharacterEffectEnabled(family, effect, true)
     }
 
     Ui.Theme {
         id: theme
-        family: "violet"
+        objectName: "theme"
+        // Grün trägt nur der Vril-Analysenator.
+        family: window.page === "" && window.viewModel.display === "analysenator" ? "green" : "violet"
         // Die Vorgaben nennen Windows-Schriften; unter macOS die des Systems.
         application: Qt.platform.os === "osx"
                      ? ({ fontFamily: Qt.application.font.family, displayFontFamily: Qt.application.font.family,

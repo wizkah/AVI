@@ -1,5 +1,8 @@
 #include "presentation/view_model.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include "scene/shapes.h"
 
 namespace avi {
@@ -46,7 +49,8 @@ QVariantMap ViewModel::readings() const
             {"verdict", t.verdict},               {"moonPhase", t.measured.moonPhase},
             {"intention", t.measured.intention},  {"skeptic", t.measured.skeptic},
             {"wifi", t.measured.wifi},
-            {"heading", t.measured.heading}};
+            {"heading", t.measured.heading},
+            {"waveform", QVariant::fromValue(t.waveform)},   {"spectrum", QVariant::fromValue(t.spectrum)}};
 }
 
 void ViewModel::setClearView(bool clear)
@@ -78,19 +82,26 @@ void ViewModel::selectDesign(const Design &design)
     m_design = design;
     m_simulation = m_gateway.start(design.id);
     m_telemetry = {};
-    m_history.clear();
     emit designChanged();
     tick();
+}
+
+void ViewModel::tune(int steps)
+{
+    const double tuned = std::clamp(m_frequency + steps * stepHz, minHz, maxHz);
+    // Auf zwei Stellen runden, damit sich beim Drehen kein Rest ansammelt.
+    const double rounded = std::round(tuned * 100) / 100;
+    if (rounded == m_frequency)
+        return;
+    m_frequency = rounded;
+    emit frequencyChanged();
 }
 
 void ViewModel::tick()
 {
     if (!m_simulation)
         return;
-    m_telemetry = m_simulation->step(tickMs);
-    if (m_history.size() >= historyLength)
-        m_history.removeFirst();
-    m_history.append(m_telemetry.vrilResonance);
+    m_telemetry = m_simulation->step(tickMs, m_frequency);
     emit readingsChanged();
 }
 

@@ -13,5 +13,9 @@ pub struct Telemetry {
     pub schwurbel_index: f32,
     /// 0..1, treibt die Aura-Darstellung
     pub aura_glow: f32,
+    /// Wellenform des Vril-Feldes, -1..1.
+    pub waveform: Vec<f32>,
+    /// Spektrum des Vril-Feldes, 0..1.
+    pub spectrum: Vec<f32>,
     pub verdict: String,
 }

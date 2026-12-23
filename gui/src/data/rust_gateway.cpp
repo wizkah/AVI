@@ -30,6 +30,14 @@ Design toDesign(const QJsonObject &o)
     return design;
 }
 
+QList<double> toNumbers(const QJsonValue &value)
+{
+    QList<double> result;
+    for (const auto &number : value.toArray())
+        result.append(number.toDouble());
+    return result;
+}
+
 Telemetry toTelemetry(const QJsonObject &o)
 {
     const QJsonObject m = o["measured"].toObject();
@@ -37,6 +45,8 @@ Telemetry toTelemetry(const QJsonObject &o)
             o["vrilResonance"].toDouble(),
             o["schwurbelIndex"].toDouble(),
             o["auraGlow"].toDouble(),
+            toNumbers(o["waveform"]),
+            toNumbers(o["spectrum"]),
             o["verdict"].toString(),
             {m["moonPhase"].toDouble(), m["intention"].toDouble(), m["skeptic"].toDouble(), m["wifi"].toDouble(), m["heading"].toDouble()}};
 }
@@ -48,12 +58,12 @@ public:
     RustSimulation(const RustSimulation &) = delete;
     RustSimulation &operator=(const RustSimulation &) = delete;
 
-    Telemetry step(int dtMs) override
+    Telemetry step(int dtMs, double tunedHz) override
     {
         constexpr double unknown = std::numeric_limits<double>::quiet_NaN();
         const double heading = m_sensors.headingDegrees().value_or(unknown);
         const GeoPosition here = m_sensors.position().value_or(GeoPosition{unknown, unknown});
-        return toTelemetry(takeJson(avi_simulation_step(m_handle, uint32_t(dtMs), heading, here.latitude,
+        return toTelemetry(takeJson(avi_simulation_step(m_handle, uint32_t(dtMs), tunedHz, heading, here.latitude,
                                                         here.longitude)).object());
     }
 

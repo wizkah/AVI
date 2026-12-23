@@ -33,6 +33,8 @@ pub fn telemetry(t: &Telemetry) -> String {
         "vrilResonance": t.vril_resonance,
         "schwurbelIndex": t.schwurbel_index,
         "auraGlow": t.aura_glow,
+        "waveform": t.waveform,
+        "spectrum": t.spectrum,
         "verdict": t.verdict,
         "measured": {
             "moonPhase": t.measured.moon_phase,

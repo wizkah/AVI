@@ -11,10 +11,13 @@ namespace {
 
 class FakeSimulation : public Simulation {
 public:
-    Telemetry step(int) override
+    double tuned = 0;
+
+    Telemetry step(int, double hz) override
     {
+        tuned = hz;
         ++m_steps;
-        return {0, double(m_steps), 0, 0, QStringLiteral("ok"), {0.5, 0.7, 0.1, 0.2}};
+        return {0, double(m_steps), 0, 0, {}, {}, QStringLiteral("ok"), {0.5, 0.7, 0.1, 0.2}};
     }
 
 private:
@@ -79,13 +82,20 @@ private slots:
         QCOMPARE(gateway.started.size(), 2);
     }
 
-    void historyIsBounded()
+    void tuningStaysInRangeAndReachesTheSimulation()
     {
         FakeGateway gateway;
         ViewModel vm(gateway);
-        for (int i = 0; i < ViewModel::historyLength + 5; ++i)
-            vm.tick();
-        QCOMPARE(vm.history().size(), ViewModel::historyLength);
+        QSignalSpy spy(&vm, &ViewModel::frequencyChanged);
+        QCOMPARE(vm.frequency(), ViewModel::startHz);
+        vm.tune(2);
+        QCOMPARE(vm.frequency(), 7.93);
+        vm.tune(100000);
+        QCOMPARE(vm.frequency(), ViewModel::maxHz);
+        vm.tune(1);
+        QCOMPARE(spy.size(), 2);
+        vm.tune(-100000);
+        QCOMPARE(vm.frequency(), ViewModel::minHz);
     }
 
     void clearViewNotifiesOnce()

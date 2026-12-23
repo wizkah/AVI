@@ -158,9 +158,18 @@ private slots:
         QTest::qWait(200);
         for (QQuickItem *item : descendants(window->contentItem()))
             QVERIFY2(!QByteArray(item->metaObject()->className()).contains("Slider"), "kein Slider erlaubt");
-        auto *history = window->findChild<QQuickItem *>("history");
-        QVERIFY(history);
-        QCOMPARE(history->property("sampleCount").toInt(), vm.history().size());
+        auto *waveform = window->findChild<QQuickItem *>("waveform");
+        auto *spectrum = window->findChild<QQuickItem *>("spectrum");
+        QVERIFY(waveform && spectrum);
+        QCOMPARE(spectrum->property("count").toInt(), 32);
+        const auto *theme = window->findChild<QObject *>("theme");
+        QVERIFY(theme);
+        QCOMPARE(theme->property("family").toString(), "green");
+        const double before = vm.frequency();
+        clickCentre(window, window->findChild<QQuickItem *>("tuneUp"));
+        QTRY_VERIFY(vm.frequency() > before);
+        clickCentre(window, window->findChild<QQuickItem *>("tuneDown"));
+        QTRY_COMPARE(vm.frequency(), before);
         QVERIFY(!window->findChild<QQuickItem *>("compass"));
         QVERIFY(!window->findChild<QQuickItem *>("probe"));
         shot(window, "analysenator");
@@ -175,6 +184,7 @@ private slots:
         const double degrees = std::fmod(vm.readings()["heading"].toDouble() * 360.0, 360.0);
         QVERIFY(std::abs(compass->property("degrees").toDouble() - degrees) < 0.01);
         QVERIFY(window->findChild<QQuickItem *>("compassLabel"));
+        QCOMPARE(theme->property("family").toString(), "violet");
         QVERIFY(window->findChild<QQuickItem *>("probe"));
         // Ohne Kompass steht wahrer Norden bei 127°; mit Kompass auf 127° genau voraus.
         QVERIFY(std::abs(compass->property("degrees").toDouble() - 233) < 5);

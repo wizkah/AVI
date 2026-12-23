@@ -20,11 +20,15 @@ class ViewModel : public QObject {
     Q_PROPERTY(bool clearView READ clearView WRITE setClearView NOTIFY clearViewChanged)
     Q_PROPERTY(QVariantMap design READ design NOTIFY designChanged)
     Q_PROPERTY(QVariantMap readings READ readings NOTIFY readingsChanged)
-    Q_PROPERTY(QVariantList history READ history NOTIFY readingsChanged)
+    Q_PROPERTY(double frequency READ frequency NOTIFY frequencyChanged)
 
 public:
-    static constexpr int historyLength = 120;
-    static constexpr int tickMs = 100;
+    /// Abstimmung des Vril-Analysenators in Hertz; Start ist die Schumann-Frequenz.
+    static constexpr double startHz = 7.83;
+    static constexpr double stepHz = 0.05;
+    static constexpr double minHz = 1;
+    static constexpr double maxHz = 30;
+    static constexpr int tickMs = 50;
     static inline const QString analysenator = QStringLiteral("analysenator");
     static inline const QString compass = QStringLiteral("kompass");
 
@@ -40,13 +44,15 @@ public:
     bool clearView() const { return m_clearView; }
     QVariantMap design() const;
     QVariantMap readings() const;
-    QVariantList history() const { return m_history; }
+    double frequency() const { return m_frequency; }
 
     void setClearView(bool clear);
     /// Ein Board wählt zugleich die gleichnamige Bauweise; die Analysenatoren behalten die letzte.
     Q_INVOKABLE void selectDisplay(const QString &id);
     Q_INVOKABLE void showBoards() { selectDisplay(m_board); }
     Q_INVOKABLE void showAnalysers() { selectDisplay(m_analyser); }
+    /// Dreht die Abstimmung um `steps` Rasten.
+    Q_INVOKABLE void tune(int steps);
     Q_INVOKABLE void tick();
     void startClock() { m_clock.start(); }
 
@@ -55,6 +61,7 @@ signals:
     void clearViewChanged();
     void designChanged();
     void readingsChanged();
+    void frequencyChanged();
 
 private:
     void selectDesign(const Design &design);
@@ -64,7 +71,7 @@ private:
     Design m_design;
     std::unique_ptr<Simulation> m_simulation;
     Telemetry m_telemetry;
-    QVariantList m_history;
+    double m_frequency = startHz;
     QString m_display;
     QString m_board;
     QString m_analyser = analysenator;

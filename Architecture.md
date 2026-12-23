@@ -38,8 +38,8 @@ erzeugt daraus Pseudo-Messwerte (Orgon-Fluss, Vril-Resonanz, Schwurbel-Index).
 
 ## Datenfluss (Telemetrie)
 1. Das ViewModel startet je Bauweise eine Simulation über das `SimulationGateway`.
-2. Alle 100 ms ruft es `step`; Rust liest den Sensor, rechnet und liefert Telemetrie samt Messwerten.
-3. QML zeigt die Werte an. Nichts fließt von der Oberfläche in die Simulation zurück.
+2. Alle 50 ms ruft es `step` mit der Abstimmfrequenz; Rust liest den Sensor, rechnet und liefert Telemetrie samt Messwerten, Wellenform und Spektrum.
+3. QML zeigt die Werte an. Von der Oberfläche fließt nur die Abstimmfrequenz in die Simulation.
 
 ## Bauen
 `gui/build.sh` baut, testet und legt die App in `gui/dist` ab. Voraussetzungen: Qt ≥ 6.8 (mit Shader Tools), CMake, Ninja, Rust.
@@ -52,6 +52,7 @@ erzeugt daraus Pseudo-Messwerte (Orgon-Fluss, Vril-Resonanz, Schwurbel-Index).
 - **Störfaktor:** Skeptiker (−80 %) und WLAN (−30 %).
 - **Vril-Resonanz:** Stapel × mittlere Material-Affinität × Mond × Glaube × Störfaktor.
 - **Schwurbel-Index:** Intention, Design-Mystik, Resonanz.
+- **Signale** (domain/signal.rs): Wellenform und Spektrum aus Zeit, Abstimmfrequenz und Resonanz.
 - **Urteil:** Textstufen inkl. „Placebo-Kollaps“ (viel Glaube + viel Skeptiker).
 
 ## Bauweisen (Katalog)

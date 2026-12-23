@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import krelantis.ui 1.0 as Ui
 
-// Messwerte der gewählten Bauweise. Alles wird abgelesen, nichts eingestellt.
+// Messwerte der gewählten Bauweise. Einstellen lässt sich nur die Frequenz.
 Flickable {
     id: page
 
@@ -17,7 +17,7 @@ Flickable {
     readonly property var readings: viewModel.readings
     readonly property string verdict: readings.verdict
     // Allein würde das Panel auf breiten Fenstern zerfließen.
-    readonly property real column: Math.min(640, width - 32)
+    readonly property real column: Math.min(860, width - 32)
 
     onVerdictChanged: vrilPanel.triggerSignalEffect()
 
@@ -44,47 +44,114 @@ Flickable {
             title: qsTr("Vril-Analysenator")
 
             ColumnLayout {
+                id: instruments
                 width: parent.width
                 spacing: 10
 
-                Ui.UiReadout {
+                readonly property bool sideBySide: width >= 560
+
+                GridLayout {
                     Layout.fillWidth: true
-                    theme: page.theme
-                    label: qsTr("Orgon-Fluss")
-                    value: page.number(page.readings.orgonFlux, 0)
-                    unit: "%"
-                    level: page.readings.orgonFlux / 100
+                    columns: instruments.sideBySide ? 2 : 1
+                    columnSpacing: 16
+                    rowSpacing: 10
+
+                    Ui.UiVuMeter {
+                        objectName: "vuMeter"
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 170
+                        theme: page.theme
+                        label: qsTr("Vril-Resonanz")
+                        valueText: page.number(page.readings.vrilResonance, 0) + " %"
+                        level: page.readings.vrilResonance / 100
+                    }
+
+                    RowLayout {
+                        objectName: "tuner"
+                        Layout.alignment: Qt.AlignCenter
+                        spacing: 12
+                        activeFocusOnTab: true
+                        Keys.onUpPressed: page.viewModel.tune(1)
+                        Keys.onDownPressed: page.viewModel.tune(-1)
+
+                        Ui.UiReadout {
+                            Layout.fillWidth: false
+                            Layout.preferredWidth: 160
+                            theme: page.theme
+                            size: Ui.UiReadout.Large
+                            label: qsTr("Frequenz")
+                            value: page.number(page.viewModel.frequency, 2)
+                            unit: "Hz"
+                        }
+                        ColumnLayout {
+                            spacing: 6
+
+                            Ui.UiButton {
+                                objectName: "tuneUp"
+                                theme: page.theme
+                                text: "▲"
+                                autoRepeat: true
+                                onClicked: page.viewModel.tune(1)
+                                Accessible.name: qsTr("Frequenz erhöhen")
+                            }
+                            Ui.UiButton {
+                                objectName: "tuneDown"
+                                theme: page.theme
+                                text: "▼"
+                                autoRepeat: true
+                                onClicked: page.viewModel.tune(-1)
+                                Accessible.name: qsTr("Frequenz verringern")
+                            }
+                        }
+                    }
                 }
-                Ui.UiVuMeter {
+
+                // Die Balkenanzeigen stehen beisammen.
+                GridLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 170
-                    theme: page.theme
-                    label: qsTr("Vril-Resonanz")
-                    valueText: page.number(page.readings.vrilResonance, 0) + " %"
-                    level: page.readings.vrilResonance / 100
+                    columns: instruments.sideBySide ? 2 : 1
+                    columnSpacing: 16
+                    rowSpacing: 10
+
+                    Ui.UiReadout {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        theme: page.theme
+                        label: qsTr("Orgon-Fluss")
+                        value: page.number(page.readings.orgonFlux, 0)
+                        unit: "%"
+                        level: page.readings.orgonFlux / 100
+                    }
+                    Ui.UiReadout {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        theme: page.theme
+                        label: qsTr("Schwurbel-Index")
+                        value: page.number(page.readings.schwurbelIndex, 0)
+                        unit: "%"
+                        level: page.readings.schwurbelIndex / 100
+                    }
                 }
-                Ui.UiReadout {
+
+                Ui.UiWaveform {
+                    objectName: "waveform"
                     Layout.fillWidth: true
+                    Layout.preferredHeight: 140
                     theme: page.theme
-                    label: qsTr("Schwurbel-Index")
-                    value: page.number(page.readings.schwurbelIndex, 0)
-                    unit: "%"
-                    level: page.readings.schwurbelIndex / 100
+                    label: qsTr("Vril-Wellenform")
+                    samples: page.readings.waveform
                 }
-                Ui.UiChart {
-                    objectName: "history"
+                Ui.UiSpectrum {
+                    objectName: "spectrum"
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 150
+                    Layout.preferredHeight: 100
                     theme: page.theme
-                    title: qsTr("Verlauf der Vril-Resonanz")
-                    capacity: 120
-                    sampleInterval: 0.1
-                    unit: "%"
-                    series: [{ name: qsTr("Vril-Resonanz"), values: page.viewModel.history }]
+                    label: qsTr("Orgon-Spektrum")
+                    values: page.readings.spectrum
                 }
                 Text {
                     Layout.fillWidth: true
-                    Layout.minimumHeight: 2.6 * page.theme.fontSize
+                    Layout.minimumHeight: 1.4 * page.theme.fontSize
                     text: page.readings.verdict
                     wrapMode: Text.Wrap
                     color: page.theme.text
