@@ -27,3 +27,4 @@ Format: `NNNN-titel.md` mit Kontext, Entscheidung, Konsequenzen. Akzeptierte ADR
 - [0022 – Klare Sicht als eigener Button, Seitenränder folgen der App](0022-klare-sicht-als-button-und-seitenfarbe.md)
 - [0023 – Menü nach Boards und Analysenatoren, Auswahl in der Kopfzeile](0023-boards-und-analysenatoren.md)
 - [0024 – Grüner Vril-Analysenator mit Frequenz, Wellenform und Spektrum](0024-gruener-vril-analysenator-mit-frequenz.md)
+- [0025 – Die Abstimmung wirkt auf alle Messgeräte, der Kompass ist amber](0025-abstimmung-wirkt-kompass-amber.md)

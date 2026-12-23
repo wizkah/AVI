@@ -39,8 +39,8 @@ Window {
     }
 
     Component.onCompleted: {
-        // Violett und Grün können mehr als die Voreinstellung: alles dazuschalten.
-        for (const family of ["violet", "green"])
+        // Alle drei Farben können mehr als die Voreinstellung: alles dazuschalten.
+        for (const family of ["violet", "green", "amber"])
             for (const effect of ["streak", "flicker", "idleInterference", "alertInterference", "pulse", "lock",
                                   "depth", "material", "edgeRefraction", "grain", "measure", "focusSweep"])
                 theme.effects.setCharacterEffectEnabled(family, effect, true)
@@ -49,8 +49,9 @@ Window {
     Ui.Theme {
         id: theme
         objectName: "theme"
-        // Grün trägt nur der Vril-Analysenator.
-        family: window.page === "" && window.viewModel.display === "analysenator" ? "green" : "violet"
+        // Jeder Analysenator hat seine Farbe: Vril grün, Kompass Amber.
+        family: window.page !== "" || window.viewModel.figure ? "violet"
+                : window.viewModel.display === "kompass" ? "amber" : "green"
         // Die Vorgaben nennen Windows-Schriften; unter macOS die des Systems.
         application: Qt.platform.os === "osx"
                      ? ({ fontFamily: Qt.application.font.family, displayFontFamily: Qt.application.font.family,

@@ -23,11 +23,11 @@ class ViewModel : public QObject {
     Q_PROPERTY(double frequency READ frequency NOTIFY frequencyChanged)
 
 public:
-    /// Abstimmung des Vril-Analysenators in Hertz; Start ist die Schumann-Frequenz.
-    static constexpr double startHz = 7.83;
+    /// Abstimmung des Vril-Analysenators in Hertz.
+    static constexpr double startHz = 873.14;
     static constexpr double stepHz = 0.05;
-    static constexpr double minHz = 1;
-    static constexpr double maxHz = 30;
+    static constexpr double minHz = 100;
+    static constexpr double maxHz = 999.95;
     static constexpr int tickMs = 50;
     static inline const QString analysenator = QStringLiteral("analysenator");
     static inline const QString compass = QStringLiteral("kompass");

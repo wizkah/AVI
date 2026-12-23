@@ -24,7 +24,7 @@ if(EXISTS "${KRELANTIS_UI_SOURCE_DIR}/CMakeLists.txt")
 endif()
 FetchContent_Declare(krelantis_ui
     GIT_REPOSITORY https://github.com/wizkah/krelantis.ui.git
-    GIT_TAG 2367a4e)
+    GIT_TAG 02508ab)
 FetchContent_MakeAvailable(krelantis_ui)
 
 # Rust-Kern samt C-Schnittstelle

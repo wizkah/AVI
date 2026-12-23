@@ -16,10 +16,31 @@ Flickable {
 
     readonly property var readings: viewModel.readings
     readonly property string verdict: readings.verdict
+    component Notch: Ui.UiButton {
+        Layout.preferredWidth: 28
+        Layout.preferredHeight: 24
+        theme: page.theme
+        autoRepeat: true
+    }
+
     // Allein würde das Panel auf breiten Fenstern zerfließen.
     readonly property real column: Math.min(860, width - 32)
+    // Das Grün leuchtet hier deutlich länger nach als die Grundeinstellung der Bibliothek.
+    readonly property real afterglow: 4.5
 
     onVerdictChanged: vrilPanel.triggerSignalEffect()
+
+    // "Acquire Signal" in unregelmäßigen Abständen: 3 bis 14 Sekunden.
+    Timer {
+        objectName: "acquire"
+        running: page.visible
+        repeat: true
+        interval: 3000
+        onTriggered: {
+            vrilPanel.triggerSignalEffect()
+            interval = 3000 + Math.random() * 11000
+        }
+    }
 
     function number(value: real, digits: int): string {
         return value.toLocaleString(Qt.locale("de_DE"), "f", digits)
@@ -58,6 +79,7 @@ Flickable {
 
                     Ui.UiVuMeter {
                         objectName: "vuMeter"
+                        persistenceScale: page.afterglow
                         Layout.fillWidth: true
                         Layout.preferredHeight: 170
                         theme: page.theme
@@ -69,36 +91,33 @@ Flickable {
                     RowLayout {
                         objectName: "tuner"
                         Layout.alignment: Qt.AlignCenter
-                        spacing: 12
+                        spacing: 10
                         activeFocusOnTab: true
                         Keys.onUpPressed: page.viewModel.tune(1)
                         Keys.onDownPressed: page.viewModel.tune(-1)
 
                         Ui.UiReadout {
                             Layout.fillWidth: false
-                            Layout.preferredWidth: 160
                             theme: page.theme
                             size: Ui.UiReadout.Large
                             label: qsTr("Frequenz")
                             value: page.number(page.viewModel.frequency, 2)
                             unit: "Hz"
                         }
+                        // Maße der Pfeilknöpfe wie im Spectral UI Laboratory.
                         ColumnLayout {
-                            spacing: 6
+                            spacing: 4
 
-                            Ui.UiButton {
+
+                            Notch {
                                 objectName: "tuneUp"
-                                theme: page.theme
                                 text: "▲"
-                                autoRepeat: true
                                 onClicked: page.viewModel.tune(1)
                                 Accessible.name: qsTr("Frequenz erhöhen")
                             }
-                            Ui.UiButton {
+                            Notch {
                                 objectName: "tuneDown"
-                                theme: page.theme
                                 text: "▼"
-                                autoRepeat: true
                                 onClicked: page.viewModel.tune(-1)
                                 Accessible.name: qsTr("Frequenz verringern")
                             }
@@ -135,6 +154,7 @@ Flickable {
 
                 Ui.UiWaveform {
                     objectName: "waveform"
+                    persistenceScale: page.afterglow
                     Layout.fillWidth: true
                     Layout.preferredHeight: 140
                     theme: page.theme
@@ -143,6 +163,7 @@ Flickable {
                 }
                 Ui.UiSpectrum {
                     objectName: "spectrum"
+                    persistenceScale: page.afterglow
                     Layout.fillWidth: true
                     Layout.preferredHeight: 100
                     theme: page.theme

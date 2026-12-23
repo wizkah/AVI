@@ -165,6 +165,8 @@ private slots:
         const auto *theme = window->findChild<QObject *>("theme");
         QVERIFY(theme);
         QCOMPARE(theme->property("family").toString(), "green");
+        QVERIFY(window->findChild<QObject *>("acquire"));
+        QCOMPARE(vm.frequency(), ViewModel::startHz);
         const double before = vm.frequency();
         clickCentre(window, window->findChild<QQuickItem *>("tuneUp"));
         QTRY_VERIFY(vm.frequency() > before);
@@ -184,7 +186,7 @@ private slots:
         const double degrees = std::fmod(vm.readings()["heading"].toDouble() * 360.0, 360.0);
         QVERIFY(std::abs(compass->property("degrees").toDouble() - degrees) < 0.01);
         QVERIFY(window->findChild<QQuickItem *>("compassLabel"));
-        QCOMPARE(theme->property("family").toString(), "violet");
+        QCOMPARE(theme->property("family").toString(), "amber");
         QVERIFY(window->findChild<QQuickItem *>("probe"));
         // Ohne Kompass steht wahrer Norden bei 127°; mit Kompass auf 127° genau voraus.
         QVERIFY(std::abs(compass->property("degrees").toDouble() - 233) < 5);

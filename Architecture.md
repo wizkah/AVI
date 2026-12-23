@@ -52,7 +52,7 @@ erzeugt daraus Pseudo-Messwerte (Orgon-Fluss, Vril-Resonanz, Schwurbel-Index).
 - **Störfaktor:** Skeptiker (−80 %) und WLAN (−30 %).
 - **Vril-Resonanz:** Stapel × mittlere Material-Affinität × Mond × Glaube × Störfaktor.
 - **Schwurbel-Index:** Intention, Design-Mystik, Resonanz.
-- **Signale** (domain/signal.rs): Wellenform und Spektrum aus Zeit, Abstimmfrequenz und Resonanz.
+- **Abstimmung und Signale** (domain/signal.rs): Die Frequenz bestimmt, wie stark die Messgeräte ansprechen; dazu Zeigerpendeln, Wellenform und Spektrum.
 - **Urteil:** Textstufen inkl. „Placebo-Kollaps“ (viel Glaube + viel Skeptiker).
 
 ## Bauweisen (Katalog)

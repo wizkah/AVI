@@ -89,7 +89,7 @@ private slots:
         QSignalSpy spy(&vm, &ViewModel::frequencyChanged);
         QCOMPARE(vm.frequency(), ViewModel::startHz);
         vm.tune(2);
-        QCOMPARE(vm.frequency(), 7.93);
+        QCOMPARE(vm.frequency(), 873.24);
         vm.tune(100000);
         QCOMPARE(vm.frequency(), ViewModel::maxHz);
         vm.tune(1);
