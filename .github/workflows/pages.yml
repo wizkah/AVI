@@ -14,7 +14,7 @@ jobs:
   web:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Werkzeuge, die beim Bauen auf dem Host laufen.
       - uses: jurplel/install-qt-action@v4
         with:
